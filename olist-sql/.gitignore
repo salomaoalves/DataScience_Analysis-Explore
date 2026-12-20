@@ -1,0 +1,15 @@
+# Dados brutos (baixados com `make data`)
+data/raw/*
+!data/raw/.gitkeep
+
+# Banco DuckDB
+*.duckdb
+*.duckdb.wal
+
+# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+
+# Credenciais
+kaggle.json
