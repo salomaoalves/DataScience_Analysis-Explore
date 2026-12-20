@@ -6,9 +6,9 @@ PYTHON ?= python
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
 
-## Baixa os datasets da Olist do Kaggle para data/raw/
+## Baixa os datasets da Olist do Kaggle (kagglehub) para data/raw/
 data:
-	bash scripts/download.sh
+	$(PYTHON) scripts/download.py
 
 ## Busca dados públicos (IBGE, BrasilAPI, BCB) e grava no DuckDB
 enrich:

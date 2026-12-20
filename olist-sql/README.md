@@ -29,14 +29,16 @@ funil de aquisição de vendedores, com 15 perguntas de negócio do básico ao a
 
 **Pré-requisitos**
 - Python 3.10+
-- Token da API do Kaggle em `~/.kaggle/kaggle.json`
+- Acesso ao Kaggle: o download usa o [`kagglehub`](https://github.com/Kaggle/kagglehub). Se ele
+  pedir autenticação, salve o token em `~/.kaggle/kaggle.json`
   ([como gerar](https://www.kaggle.com/docs/api#authentication))
 
 ```bash
 make setup && make all
 ```
 
-Isso instala as dependências, baixa os dois datasets para `data/raw/`, cria
+Isso instala as dependências, baixa os dois datasets do Kaggle (9 CSVs do e-commerce e 2 do
+funil) e copia os 11 arquivos do cache do `kagglehub` para `data/raw/`. Depois, cria
 `data/olist.duckdb`, roda as checagens de qualidade e salva o resultado de cada pergunta em
 [`results/`](results/). O pipeline completo leva poucos segundos.
 
@@ -71,7 +73,7 @@ olist-sql/
 │   └── questions/      # as 15 perguntas, uma query por arquivo
 ├── results/            # resultado de cada pergunta em markdown (gerado pelo run_all.py)
 ├── notebooks/          # analise.ipynb: executa os .sql via JupySQL e plota os gráficos
-├── scripts/            # download.sh (Kaggle), run_all.py (pipeline), enrich.py (APIs)
+├── scripts/            # download.py (kagglehub), run_all.py (pipeline), enrich.py (APIs)
 ├── docs/               # diagrama ER e relatório de qualidade dos dados
 ├── .github/workflows/  # CI: sqlfluff lint em todo push e PR
 ├── .sqlfluff           # regras de estilo do SQL (DuckDB, maiúsculas, 4 espaços, 100 col.)
