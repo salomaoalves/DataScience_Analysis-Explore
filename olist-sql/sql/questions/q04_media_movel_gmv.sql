@@ -1,9 +1,14 @@
 -- Pergunta: Qual a média móvel de 7 dias do GMV diário?
 -- Nível: Intermediário
 -- Premissas: GMV = soma de price dos itens (sem frete), só pedidos 'delivered', pelo dia
---   da compra. Período de vw_periodo_analise (só meses completos). Dias sem venda entram
+--   da compra. Período de vw_periodo_analise (só meses completos: jan/2017 a ago/2018
+--   na base real). Dias sem venda entram
 --   com GMV 0 (calendário completo). A média móvel só aparece a partir do 7º dia.
--- Insight: <preencher após rodar com os dados reais>
+-- Insight: A Black Friday (24/11/2017) é o maior dia da série: 1.147 pedidos e R$ 149,9 mil de GMV,
+--   2,5 vezes o segundo maior dia (25/11/2017, R$ 59,9 mil). A média móvel de 7 dias atinge
+--   o máximo em 29/11/2017 (R$ 61,6 mil). Fora desse evento, os dias mais fortes ficam perto
+--   de R$ 55 mil (ex.: 16/05/2018). Os últimos dias de ago/2018 têm poucos pedidos porque a
+--   base termina ali.
 
 -- Calendário com todos os dias do período analisado
 WITH calendario AS (

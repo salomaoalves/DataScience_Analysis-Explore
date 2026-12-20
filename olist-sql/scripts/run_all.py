@@ -83,13 +83,29 @@ def run_file(con: duckdb.DuckDBPyConnection, path: Path) -> pd.DataFrame | None:
 
 
 def to_markdown(df: pd.DataFrame) -> str:
-    """Converte o DataFrame em tabela markdown: datas sem hora e nulos como vazio."""
+    """Converte o DataFrame em tabela markdown legível.
+
+    Datas sem hora, números com até 2 casas (sem notação científica), nulos como vazio
+    e colunas numéricas alinhadas à direita.
+    """
     df = df.copy()
-    for col in df.select_dtypes(include=["datetime", "datetimetz"]).columns:
-        if (df[col].dropna() == df[col].dropna().dt.normalize()).all():
-            df[col] = df[col].dt.strftime("%Y-%m-%d")
-    df = df.astype(object).where(df.notna(), "")
-    return df.to_markdown(index=False)
+    numericas = []
+    for col in df.columns:
+        serie = df[col]
+        if pd.api.types.is_datetime64_any_dtype(serie):
+            sem_hora = (serie.dropna() == serie.dropna().dt.normalize()).all()
+            df[col] = serie.dt.strftime("%Y-%m-%d" if sem_hora else "%Y-%m-%d %H:%M:%S")
+        elif pd.api.types.is_bool_dtype(serie):
+            pass
+        elif pd.api.types.is_integer_dtype(serie):
+            numericas.append(col)
+            df[col] = serie.map(lambda v: "" if pd.isna(v) else f"{int(v)}")
+        elif pd.api.types.is_float_dtype(serie):
+            numericas.append(col)
+            df[col] = serie.map(lambda v: "" if pd.isna(v) else f"{v:.2f}".rstrip("0").rstrip("."))
+    df = df.astype(object).where(df.notna(), "").astype(str)
+    colalign = ["right" if col in numericas else "left" for col in df.columns]
+    return df.to_markdown(index=False, disable_numparse=True, colalign=colalign)
 
 
 def run_setup(con, summary: Summary) -> None:

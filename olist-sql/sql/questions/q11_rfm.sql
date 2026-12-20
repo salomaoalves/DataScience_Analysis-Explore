@@ -6,7 +6,12 @@
 --   F = número de pedidos, M = GMV (soma de price, sem frete). Scores de 1 a 5 com NTILE
 --   (5 = melhor). Como a grande maioria dos clientes tem 1 pedido só, o NTILE de F
 --   desempata pelo valor gasto: na prática F mede "frequência e depois valor".
--- Insight: <preencher após rodar com os dados reais>
+--   Os segmentos usam R e FM = média de F e M arredondada (1 a 5).
+-- Insight: Três segmentos concentram o valor: Campeões (16,8% dos clientes, 31,7% da receita), Em
+--   risco (15,8% e 30,7%) e Leais (8,1% e 14,3%). Juntos, somam 40,7% dos clientes e 76,7%
+--   da receita. Os Em risco gastam em média R$ 275,40 mas não compram há cerca de 394 dias:
+--   são o principal alvo de reativação. A frequência média não passa de 1,09 em nenhum
+--   segmento, então o RFM aqui separa os clientes por recência e valor.
 
 -- Data de referência para calcular a recência
 WITH referencia AS (
@@ -30,14 +35,25 @@ metricas_cliente AS (
     GROUP BY v.customer_unique_id
 ),
 
--- Scores de 1 a 5 (5 = mais recente, mais frequente, maior valor)
+-- Scores de 1 a 5 (5 = mais recente, mais frequente, maior valor).
+-- customer_unique_id desempata, para o resultado não mudar entre execuções.
 scores AS (
     SELECT
         *,
-        NTILE(5) OVER (ORDER BY recencia_dias DESC) AS r_score,
-        NTILE(5) OVER (ORDER BY frequencia ASC, monetario ASC) AS f_score,
-        NTILE(5) OVER (ORDER BY monetario ASC) AS m_score
+        NTILE(5) OVER (ORDER BY recencia_dias DESC, customer_unique_id ASC) AS r_score,
+        NTILE(5) OVER (
+            ORDER BY frequencia ASC, monetario ASC, customer_unique_id ASC
+        ) AS f_score,
+        NTILE(5) OVER (ORDER BY monetario ASC, customer_unique_id ASC) AS m_score
     FROM metricas_cliente
+),
+
+-- Score combinado de frequência e valor
+scores_fm AS (
+    SELECT
+        *,
+        CAST(ROUND((f_score + m_score) / 2.0) AS INTEGER) AS fm_score
+    FROM scores
 ),
 
 -- Segmentos nomeados. A ordem do CASE importa: vale a primeira regra satisfeita.
@@ -45,24 +61,24 @@ segmentos AS (
     SELECT
         *,
         CASE
-            -- Compraram há pouco tempo e estão no topo de frequência/valor
-            WHEN r_score >= 4 AND f_score >= 4 THEN 'Campeões'
-            -- Frequência/valor altos e recência média
-            WHEN r_score = 3 AND f_score >= 4 THEN 'Leais'
+            -- Compraram há pouco tempo e estão no topo de frequência e valor
+            WHEN r_score >= 4 AND fm_score >= 4 THEN 'Campeões'
+            -- Frequência e valor altos, recência média
+            WHEN r_score = 3 AND fm_score >= 4 THEN 'Leais'
             -- Já foram bons clientes, mas não compram há muito tempo
-            WHEN r_score <= 2 AND f_score >= 4 THEN 'Em risco'
-            -- Compraram recentemente, com frequência/valor médios
-            WHEN r_score >= 4 AND f_score = 3 THEN 'Potenciais leais'
-            -- Compraram recentemente, com frequência/valor baixos
-            WHEN r_score >= 4 AND f_score <= 2 THEN 'Novos clientes'
-            -- Recência média e frequência/valor médios ou baixos
-            WHEN r_score = 3 AND f_score <= 3 THEN 'Precisam de atenção'
-            -- Antigos, com frequência/valor médios
-            WHEN r_score <= 2 AND f_score = 3 THEN 'Quase dormindo'
-            -- Antigos, com frequência/valor baixos (r_score <= 2 e f_score <= 2)
+            WHEN r_score <= 2 AND fm_score >= 4 THEN 'Em risco'
+            -- Compraram recentemente, com frequência e valor médios
+            WHEN r_score >= 4 AND fm_score = 3 THEN 'Potenciais leais'
+            -- Compraram recentemente, com frequência e valor baixos
+            WHEN r_score >= 4 AND fm_score <= 2 THEN 'Novos clientes'
+            -- Recência média e frequência e valor médios ou baixos
+            WHEN r_score = 3 AND fm_score <= 3 THEN 'Precisam de atenção'
+            -- Antigos, com frequência e valor médios
+            WHEN r_score <= 2 AND fm_score = 3 THEN 'Quase dormindo'
+            -- Antigos, com frequência e valor baixos (r_score <= 2 e fm_score <= 2)
             ELSE 'Hibernando'
         END AS segmento
-    FROM scores
+    FROM scores_fm
 )
 
 SELECT

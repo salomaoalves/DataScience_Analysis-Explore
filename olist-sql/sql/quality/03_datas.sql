@@ -51,4 +51,11 @@ SELECT
     'review respondida antes de ser criada' AS checagem,
     COUNT(*) AS qtd_problemas
 FROM order_reviews
-WHERE review_answer_timestamp < review_creation_date;
+WHERE review_answer_timestamp < review_creation_date
+UNION ALL
+SELECT
+    'negócio fechado antes do primeiro contato do MQL' AS checagem,
+    COUNT(*) AS qtd_problemas
+FROM closed_deals AS d
+INNER JOIN marketing_qualified_leads AS m ON d.mql_id = m.mql_id
+WHERE CAST(d.won_date AS DATE) < m.first_contact_date;

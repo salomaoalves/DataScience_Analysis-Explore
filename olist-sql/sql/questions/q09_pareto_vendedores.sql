@@ -4,7 +4,8 @@
 --   'delivered'. Considera apenas vendedores com pelo menos uma venda entregue.
 --   Saída: curva de Pareto em percentis de vendedores (1% a 100%), do maior para o
 --   menor. atinge_80 marca o primeiro percentil cuja receita acumulada passa de 80%.
--- Insight: <preencher após rodar com os dados reais>
+-- Insight: A receita é concentrada: 18% dos vendedores (534 de 2.970) respondem por 80% da receita.
+--   Só o top 1% (29 vendedores) gera 25,5% da receita.
 
 -- Receita por vendedor
 WITH receita_vendedor AS (

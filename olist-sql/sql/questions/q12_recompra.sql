@@ -4,7 +4,9 @@
 --   clientes com 2+ pedidos / total de clientes. O intervalo é medido entre pedidos
 --   consecutivos do mesmo cliente (LEAD). Pedidos feitos no mesmo dia aparecem à parte,
 --   porque costumam ser o mesmo carrinho dividido, e não uma recompra de fato.
--- Insight: <preencher após rodar com os dados reais>
+-- Insight: Só 3,0% dos clientes (2.801 de 93.358) fizeram mais de um pedido entregue. Dos 3.120
+--   intervalos entre pedidos, 922 são no mesmo dia (carrinho dividido). Excluindo esses, o
+--   pedido seguinte vem em média após 112,3 dias (mediana de 71,4).
 
 -- Pedidos entregues com a data do pedido seguinte do mesmo cliente
 WITH pedidos_cliente AS (

@@ -3,7 +3,10 @@
 -- Premissas: Só pedidos 'delivered'. Categoria em inglês com
 --   COALESCE(inglês, português, 'unknown'). Cada par é contado uma vez por pedido
 --   (categoria_a < categoria_b). Pedidos com uma única categoria não formam pares.
--- Insight: <preencher após rodar com os dados reais>
+-- Insight: Compras de várias categorias são raras: só 780 dos 96.478 pedidos entregues (0,8%)
+--   misturam categorias. O par mais comum é bed_bath_table + furniture_decor (70 pedidos,
+--   9,0% dos multicategoria), seguido de bed_bath_table + home_confort (43). Os pares de
+--   casa e decoração dominam o ranking.
 
 -- Categorias distintas de cada pedido entregue
 WITH categorias_pedido AS (

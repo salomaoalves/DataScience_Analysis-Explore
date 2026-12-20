@@ -1,7 +1,7 @@
 # Diagrama ER: Olist E-commerce + Marketing Funnel
 
-> **Status:** tipos baseados no esquema publicado no Kaggle. Falta conferir com o
-> `DESCRIBE` dos CSVs reais (passo 3 do plano) e ajustar se houver diferença.
+Colunas e tipos confirmados com `DESCRIBE SELECT * FROM read_csv_auto(...)` sobre os CSVs
+originais: são idênticos ao esquema publicado no Kaggle.
 
 Onze tabelas, com os nomes de tabela usados em `sql/setup/01_load.sql`. As colunas
 `product_name_lenght` e `product_description_lenght` mantêm o erro de digitação do

@@ -5,13 +5,25 @@ funil de aquisição de vendedores, com 15 perguntas de negócio do básico ao a
 
 ## Principais insights
 
-> _A preencher com os números reais depois de rodar `make all`._
-
-- _GMV e crescimento (q01)_
-- _Atraso x nota da review (q07)_
-- _Concentração de receita nos vendedores (q09)_
-- _Recompra e retenção (q10, q12)_
-- _Conversão do funil de marketing (q15)_
+- **Crescimento forte, depois platô.** O GMV mensal foi de R$ 111,8 mil (jan/2017) para
+  R$ 838,6 mil (ago/2018). De jan a ago/2018 somou R$ 7,22 milhões, 141% acima do mesmo
+  período de 2017, mas em 2018 oscilou entre R$ 826 mil e R$ 978 mil por mês. A Black Friday
+  (24/11/2017) foi o maior dia da série, com 1.147 pedidos, 7,1 vezes uma sexta comum de
+  novembro. ([q01](sql/questions/q01_gmv_mensal.sql), [q08](sql/questions/q08_sazonalidade.sql))
+- **Atraso derruba a nota.** Entregas mais de 7 dias antes do prazo têm nota média 4,32; com
+  8 a 14 dias de atraso a média cai para 1,67, e 70,6% das notas são 1. Como 92% dos pedidos
+  chegam antes do prazo, os poucos atrasos concentram as avaliações ruins.
+  ([q07](sql/questions/q07_atraso_vs_review.sql))
+- **Receita concentrada nos vendedores.** 18% dos vendedores (534 de 2.970) geram 80% da
+  receita, e o top 1% sozinho gera 25,5%. ([q09](sql/questions/q09_pareto_vendedores.sql))
+- **Quase ninguém volta.** Só 3,0% dos clientes fizeram mais de um pedido, e a retenção no mês
+  seguinte à primeira compra fica entre 0,18% e 0,72%, conforme a coorte. Quem volta leva em
+  média 112 dias (mediana de 71). ([q10](sql/questions/q10_coorte_retencao.sql),
+  [q12](sql/questions/q12_recompra.sql))
+- **Funil de vendedores converte 10,5%.** De 8.000 MQLs, 842 viraram negócio, com mediana de
+  14 dias até fechar. Busca paga (12,3%) e orgânica (11,8%) convertem mais que o dobro de
+  social (5,6%) e quatro vezes mais que email (3,0%).
+  ([q15](sql/questions/q15_funil_marketing.sql))
 
 ## Como rodar
 
@@ -26,7 +38,7 @@ make setup && make all
 
 Isso instala as dependências, baixa os dois datasets para `data/raw/`, cria
 `data/olist.duckdb`, roda as checagens de qualidade e salva o resultado de cada pergunta em
-`results/`.
+[`results/`](results/). O pipeline completo leva poucos segundos.
 
 Outros alvos úteis:
 

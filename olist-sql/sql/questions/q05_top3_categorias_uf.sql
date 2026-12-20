@@ -3,7 +3,9 @@
 -- Premissas: "Mais vendidas" = mais itens vendidos (desempate pela receita). Só pedidos
 --   'delivered'. UF do cliente. Receita = soma de price (sem frete). Categoria em inglês
 --   com COALESCE(inglês, português, 'unknown').
--- Insight: <preencher após rodar com os dados reais>
+-- Insight: health_beauty é a categoria mais vendida em 16 das 27 UFs, sobretudo no Norte, Nordeste
+--   e Centro-Oeste. bed_bath_table lidera em 6 UFs do Sul e Sudeste (SP, RJ, MG, ES, RS e
+--   GO), sports_leisure em 3 (MS, RR e SC) e furniture_decor em 2 (AC e PR).
 
 -- Itens de pedidos entregues com a UF do cliente
 WITH itens_uf AS (
@@ -29,7 +31,9 @@ vendas_uf_categoria AS (
 
 SELECT
     uf,
-    ROW_NUMBER() OVER (PARTITION BY uf ORDER BY itens DESC, receita DESC) AS ranking,
+    ROW_NUMBER() OVER (
+        PARTITION BY uf ORDER BY itens DESC, receita DESC, categoria ASC
+    ) AS ranking,
     categoria,
     itens,
     ROUND(receita, 2) AS receita,

@@ -5,8 +5,13 @@
 --   LEFT JOIN de marketing_qualified_leads com closed_deals. Por origem: todos os MQLs
 --   no denominador, origem nula = 'unknown'. Por segmento: business_segment só existe
 --   para negócios fechados, então mostra contagem e tempo até fechar, sem taxa.
---   Tempo até fechar = won_date - first_contact_date, em dias.
--- Insight: <preencher após rodar com os dados reais>
+--   Tempo até fechar = won_date - first_contact_date, em dias. Fechamentos com data
+--   anterior ao primeiro contato (inconsistência da base) ficam fora das médias de tempo.
+-- Insight: 10,53% dos MQLs viram negócio (842 de 8.000). O fechamento tem cauda longa: mediana de
+--   14 dias e média de 48,5. Entre as origens com volume, paid_search (12,3%) e
+--   organic_search (11,8%) convertem melhor; social (5,56%) e email (3,04%), pior. Os
+--   segmentos com mais negócios fechados são home_decor (105), health_beauty (93) e
+--   car_accessories (77).
 
 -- Um registro por MQL, com os dados do fechamento quando houver
 WITH funil AS (
@@ -15,7 +20,10 @@ WITH funil AS (
         COALESCE(m.origin, 'unknown') AS origem,
         COALESCE(d.business_segment, 'unknown') AS segmento,
         d.mql_id IS NOT NULL AS fechou,
-        DATE_DIFF('day', m.first_contact_date, CAST(d.won_date AS DATE)) AS dias_ate_fechar
+        CASE
+            WHEN CAST(d.won_date AS DATE) >= m.first_contact_date
+                THEN DATE_DIFF('day', m.first_contact_date, CAST(d.won_date AS DATE))
+        END AS dias_ate_fechar
     FROM marketing_qualified_leads AS m
     LEFT JOIN closed_deals AS d ON m.mql_id = d.mql_id
 ),

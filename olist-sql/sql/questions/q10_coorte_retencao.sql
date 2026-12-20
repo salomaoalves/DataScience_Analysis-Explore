@@ -4,7 +4,10 @@
 --   'delivered' dentro de vw_periodo_analise. Coorte = mês da primeira compra no
 --   período. retencao_pct = clientes ativos no mês N / tamanho da coorte (mês 0 = 100%).
 --   Saída em formato longo (coorte, meses_desde_primeira), pronta para heatmap.
--- Insight: <preencher após rodar com os dados reais>
+-- Insight: A retenção é muito baixa, o que é uma característica do negócio, não um erro. Em média,
+--   só 0,48% de cada coorte volta a comprar no mês seguinte à primeira compra (entre 0,18% e
+--   0,72%, conforme a coorte), e nenhuma coorte passa de 0,72% em nenhum mês. A Olist
+--   funciona como canal de aquisição, não de recorrência.
 
 -- Pedidos entregues no período, com o mês da compra
 WITH pedidos_mes AS (
