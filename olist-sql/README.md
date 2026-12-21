@@ -75,7 +75,6 @@ olist-sql/
 ├── notebooks/          # analise.ipynb: executa os .sql via JupySQL e plota os gráficos
 ├── scripts/            # download.py (kagglehub), run_all.py (pipeline), enrich.py (APIs)
 ├── docs/               # diagrama ER e relatório de qualidade dos dados
-├── .github/workflows/  # CI: sqlfluff lint em todo push e PR
 ├── .sqlfluff           # regras de estilo do SQL (DuckDB, maiúsculas, 4 espaços, 100 col.)
 ├── Makefile            # atalhos: setup, data, build, lint, notebook, clean, all
 └── requirements.txt    # dependências Python
@@ -127,4 +126,6 @@ Checagens de contagens, chaves e datas, com resultado e tratamento de cada uma:
 - **Python** (pandas, requests): orquestração do pipeline e enriquecimento com APIs públicas.
 - **JupySQL**: executa os arquivos `.sql` dentro do notebook, sem duplicar queries.
 - **sqlfluff**: padroniza o estilo do SQL (dialeto DuckDB).
-- **GitHub Actions**: roda o lint do SQL em todo push e pull request.
+- **GitHub Actions**: roda o lint do SQL em todo push e pull request que altera `olist-sql/`
+  (workflow em [`.github/workflows/olist-sql-ci.yml`](../.github/workflows/olist-sql-ci.yml),
+  na raiz do repositório).

@@ -1,8 +1,15 @@
-name: ci
+name: olist-sql CI
 
+# Roda só quando o projeto olist-sql (ou este workflow) muda
 on:
   push:
+    paths:
+      - "olist-sql/**"
+      - ".github/workflows/olist-sql-ci.yml"
   pull_request:
+    paths:
+      - "olist-sql/**"
+      - ".github/workflows/olist-sql-ci.yml"
 
 jobs:
   sql-lint:
