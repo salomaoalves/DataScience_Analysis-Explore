@@ -1,7 +1,7 @@
--- Garante o tipo TIMESTAMP (ou DATE) nas colunas de data.
--- O read_csv_auto costuma inferir certo, mas a conversão explícita deixa o
--- pipeline independente da inferência. Converter uma coluna que já é TIMESTAMP
--- não muda nada, então o script pode rodar várias vezes.
+-- Enforces TIMESTAMP (or DATE) on the date columns.
+-- read_csv_auto usually infers them correctly, but an explicit cast keeps the
+-- pipeline independent of type inference. Casting a column that is already a
+-- TIMESTAMP is a no-op, so this script can run any number of times.
 
 ALTER TABLE orders ALTER COLUMN order_purchase_timestamp SET DATA TYPE TIMESTAMP;
 ALTER TABLE orders ALTER COLUMN order_approved_at SET DATA TYPE TIMESTAMP;

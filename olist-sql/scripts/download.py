@@ -1,15 +1,15 @@
-"""Baixa os datasets da Olist do Kaggle (via kagglehub) para data/raw/.
+"""Downloads the Olist datasets from Kaggle (via kagglehub) into data/raw/.
 
-São dois datasets no Kaggle:
-- olistbr/brazilian-ecommerce    -> 9 CSVs (pedidos, itens, clientes, ...)
-- olistbr/marketing-funnel-olist -> 2 CSVs (MQLs e negócios fechados)
+There are two datasets on Kaggle:
+- olistbr/brazilian-ecommerce    -> 9 CSVs (orders, items, customers, ...)
+- olistbr/marketing-funnel-olist -> 2 CSVs (MQLs and closed deals)
 
-O kagglehub baixa para o cache dele (~/.cache/kagglehub/...); o script copia os
-CSVs para data/raw/, onde o run_all.py procura.
+kagglehub downloads into its own cache (~/.cache/kagglehub/...); this script copies the
+CSVs into data/raw/, where run_all.py looks for them.
 
-Uso:
-    python scripts/download.py          # baixa (ou reaproveita o cache)
-    python scripts/download.py --force  # força um novo download
+Usage:
+    python scripts/download.py          # download (or reuse the cache)
+    python scripts/download.py --force  # force a new download
 """
 
 from __future__ import annotations
@@ -40,65 +40,65 @@ DATASETS = {
     ],
 }
 
-AJUDA_TOKEN = """
-Se o Kaggle pedir autenticação, configure o token:
-  1. Entre em https://www.kaggle.com/settings e clique em "Create New Token".
-  2. Salve o arquivo baixado em ~/.kaggle/kaggle.json
-     (ou defina as variáveis KAGGLE_USERNAME e KAGGLE_KEY).
-  3. No Linux/macOS: chmod 600 ~/.kaggle/kaggle.json
-  4. Rode de novo: make data
+TOKEN_HELP = """
+If Kaggle asks for authentication, set up your API token:
+  1. Go to https://www.kaggle.com/settings and click "Create New Token".
+  2. Save the downloaded file as ~/.kaggle/kaggle.json
+     (or set the KAGGLE_USERNAME and KAGGLE_KEY environment variables).
+  3. On Linux/macOS: chmod 600 ~/.kaggle/kaggle.json
+  4. Run again: make data
 """
 
 
-def baixar(handle: str, arquivos: list[str], force: bool) -> list[str]:
-    """Baixa um dataset e copia os CSVs esperados para data/raw/. Devolve os que faltaram."""
+def download(handle: str, files: list[str], force: bool) -> list[str]:
+    """Downloads a dataset and copies the expected CSVs to data/raw/. Returns missing files."""
     import kagglehub
 
-    print(f">> Baixando {handle}")
-    pasta = Path(kagglehub.dataset_download(handle, force_download=force))
-    faltando = []
-    for nome in arquivos:
-        # O CSV pode estar na raiz do dataset ou em uma subpasta
-        encontrados = sorted(pasta.rglob(nome))
-        if not encontrados:
-            faltando.append(nome)
+    print(f">> Downloading {handle}")
+    folder = Path(kagglehub.dataset_download(handle, force_download=force))
+    missing = []
+    for name in files:
+        # The CSV can be at the dataset root or inside a subfolder
+        matches = sorted(folder.rglob(name))
+        if not matches:
+            missing.append(name)
             continue
-        destino = RAW_DIR / nome
-        shutil.copy2(encontrados[0], destino)
-        print(f"   {nome} ({destino.stat().st_size / 1e6:.1f} MB)")
-    return faltando
+        target = RAW_DIR / name
+        shutil.copy2(matches[0], target)
+        print(f"   {name} ({target.stat().st_size / 1e6:.1f} MB)")
+    return missing
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--force", action="store_true", help="ignora o cache do kagglehub")
+    parser.add_argument("--force", action="store_true", help="ignore the kagglehub cache")
     args = parser.parse_args()
 
     try:
         import kagglehub  # noqa: F401
     except ImportError:
-        print("ERRO: kagglehub não está instalado. Rode: make setup")
+        print("ERROR: kagglehub is not installed. Run: make setup")
         return 1
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    faltando = []
-    for handle, arquivos in DATASETS.items():
+    missing = []
+    for handle, files in DATASETS.items():
         try:
-            faltando += baixar(handle, arquivos, args.force)
-        except Exception as exc:  # noqa: BLE001 - mostra a causa e a ajuda do token
-            print(f"ERRO ao baixar {handle}: {exc}")
-            print(AJUDA_TOKEN)
+            missing += download(handle, files, args.force)
+        except Exception as exc:  # noqa: BLE001 - show the cause and the token help
+            print(f"ERROR downloading {handle}: {exc}")
+            print(TOKEN_HELP)
             return 1
 
-    if faltando:
-        print("\nERRO: arquivos esperados que não vieram no download:")
-        for nome in faltando:
-            print(f"  - {nome}")
+    if missing:
+        print("\nERROR: expected files that did not come with the download:")
+        for name in missing:
+            print(f"  - {name}")
         return 1
 
-    total = sum(len(arquivos) for arquivos in DATASETS.values())
-    print(f"\n{total} CSVs prontos em {RAW_DIR.relative_to(ROOT)}/. Próximo passo: make build")
+    total = sum(len(files) for files in DATASETS.values())
+    print(f"\n{total} CSVs ready in {RAW_DIR.relative_to(ROOT)}/. Next step: make build")
     return 0
 
 

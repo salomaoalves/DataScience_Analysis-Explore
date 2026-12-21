@@ -1,6 +1,6 @@
 name: olist-sql CI
 
-# Roda só quando o projeto olist-sql (ou este workflow) muda
+# Runs only when the olist-sql project (or this workflow) changes
 on:
   push:
     paths:
@@ -26,8 +26,8 @@ jobs:
           cache: pip
           cache-dependency-path: olist-sql/requirements.txt
 
-      - name: Instala dependências
+      - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Lint do SQL
+      - name: Lint SQL
         run: sqlfluff lint sql/

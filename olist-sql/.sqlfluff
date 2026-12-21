@@ -2,8 +2,8 @@
 dialect = duckdb
 templater = raw
 max_line_length = 100
-# ST06 (ordem das colunas no SELECT) atrapalha a leitura em queries analíticas
-# AM04 (SELECT * ambíguo) é intencional no 01_load.sql, que espelha cada CSV
+# ST06 (SELECT column order) hurts readability in analytical queries
+# AM04 (ambiguous SELECT *) is intentional in 01_load.sql, which mirrors each CSV
 exclude_rules = structure.column_order, ambiguous.column_count
 
 [sqlfluff:indentation]

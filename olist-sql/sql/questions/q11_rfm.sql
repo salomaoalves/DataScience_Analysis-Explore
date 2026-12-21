@@ -1,54 +1,56 @@
--- Pergunta: Como os clientes se dividem em segmentos RFM, e quanto cada segmento
---   representa da receita?
--- Nível: Avançado
--- Premissas: Cliente = customer_unique_id. Só pedidos 'delivered'. Data de referência =
---   dia seguinte à última compra do dataset. R = dias desde a última compra,
---   F = número de pedidos, M = GMV (soma de price, sem frete). Scores de 1 a 5 com NTILE
---   (5 = melhor). Como a grande maioria dos clientes tem 1 pedido só, o NTILE de F
---   desempata pelo valor gasto: na prática F mede "frequência e depois valor".
---   Os segmentos usam R e FM = média de F e M arredondada (1 a 5).
--- Insight: Três segmentos concentram o valor: Campeões (16,8% dos clientes, 31,7% da receita), Em
---   risco (15,8% e 30,7%) e Leais (8,1% e 14,3%). Juntos, somam 40,7% dos clientes e 76,7%
---   da receita. Os Em risco gastam em média R$ 275,40 mas não compram há cerca de 394 dias:
---   são o principal alvo de reativação. A frequência média não passa de 1,09 em nenhum
---   segmento, então o RFM aqui separa os clientes por recência e valor.
+-- Question: How do customers split into RFM segments, and how much revenue does each
+--   segment represent?
+-- Level: Advanced
+-- Assumptions: Customer = customer_unique_id. Only 'delivered' orders. Reference date =
+--   day after the last purchase in the dataset. R = days since the last purchase,
+--   F = number of orders, M = GMV (sum of price, freight excluded). Scores from 1 to 5 with
+--   NTILE (5 = best). Since most customers have a single order, the F NTILE breaks ties by
+--   amount spent: in practice F means "frequency, then value". Segments use R and
+--   FM = rounded average of F and M (1 to 5).
+-- Insight: Three segments hold the value: Champions (16.8% of customers, 31.7% of
+--   revenue), At risk (15.8% and 30.7%) and Loyal (8.1% and 14.3%). Together they are
+--   40.7% of customers and 76.7% of revenue. At risk customers spend R$ 275.40 on average
+--   but have not bought for about 394 days: they are the main reactivation target. Average
+--   frequency is at most 1.09 in every segment, so here RFM separates customers by recency
+--   and value.
 
--- Data de referência para calcular a recência
-WITH referencia AS (
-    SELECT CAST(MAX(data_compra) AS DATE) + 1 AS data_ref
-    FROM vw_pedidos
+-- Reference date used to compute recency
+WITH reference AS (
+    SELECT CAST(MAX(purchased_at) AS DATE) + 1 AS reference_date
+    FROM vw_orders
     WHERE order_status = 'delivered'
 ),
 
--- Métricas brutas de recência, frequência e valor por cliente
-metricas_cliente AS (
+-- Raw recency, frequency and monetary metrics per customer
+customer_metrics AS (
     SELECT
-        v.customer_unique_id,
-        DATE_DIFF('day', CAST(MAX(v.data_compra) AS DATE), MAX(r.data_ref)) AS recencia_dias,
-        COUNT(*) AS frequencia,
-        SUM(v.valor_itens) AS monetario
-    FROM vw_pedidos AS v
-    CROSS JOIN referencia AS r
+        o.customer_unique_id,
+        DATE_DIFF('day', CAST(MAX(o.purchased_at) AS DATE), MAX(r.reference_date))
+            AS recency_days,
+        COUNT(*) AS frequency,
+        SUM(o.items_value) AS monetary
+    FROM vw_orders AS o
+    CROSS JOIN reference AS r
     WHERE
-        v.order_status = 'delivered'
-        AND v.valor_itens IS NOT NULL
-    GROUP BY v.customer_unique_id
+        o.order_status = 'delivered'
+        AND o.items_value IS NOT NULL
+    GROUP BY o.customer_unique_id
 ),
 
--- Scores de 1 a 5 (5 = mais recente, mais frequente, maior valor).
--- customer_unique_id desempata, para o resultado não mudar entre execuções.
+-- Scores from 1 to 5 (5 = most recent, most frequent, highest value).
+-- customer_unique_id breaks ties, so the result does not change between runs.
 scores AS (
     SELECT
         *,
-        NTILE(5) OVER (ORDER BY recencia_dias DESC, customer_unique_id ASC) AS r_score,
+        NTILE(5) OVER (ORDER BY recency_days DESC, customer_unique_id ASC) AS r_score,
         NTILE(5) OVER (
-            ORDER BY frequencia ASC, monetario ASC, customer_unique_id ASC
+            ORDER BY frequency ASC, monetary ASC, customer_unique_id ASC
         ) AS f_score,
-        NTILE(5) OVER (ORDER BY monetario ASC, customer_unique_id ASC) AS m_score
-    FROM metricas_cliente
+        NTILE(5) OVER (ORDER BY monetary ASC, customer_unique_id ASC) AS m_score
+    FROM customer_metrics
 ),
 
--- Score combinado de frequência e valor
+-- Combined frequency and value score
 scores_fm AS (
     SELECT
         *,
@@ -56,40 +58,40 @@ scores_fm AS (
     FROM scores
 ),
 
--- Segmentos nomeados. A ordem do CASE importa: vale a primeira regra satisfeita.
-segmentos AS (
+-- Named segments. The CASE order matters: the first matching rule wins.
+segments AS (
     SELECT
         *,
         CASE
-            -- Compraram há pouco tempo e estão no topo de frequência e valor
-            WHEN r_score >= 4 AND fm_score >= 4 THEN 'Campeões'
-            -- Frequência e valor altos, recência média
-            WHEN r_score = 3 AND fm_score >= 4 THEN 'Leais'
-            -- Já foram bons clientes, mas não compram há muito tempo
-            WHEN r_score <= 2 AND fm_score >= 4 THEN 'Em risco'
-            -- Compraram recentemente, com frequência e valor médios
-            WHEN r_score >= 4 AND fm_score = 3 THEN 'Potenciais leais'
-            -- Compraram recentemente, com frequência e valor baixos
-            WHEN r_score >= 4 AND fm_score <= 2 THEN 'Novos clientes'
-            -- Recência média e frequência e valor médios ou baixos
-            WHEN r_score = 3 AND fm_score <= 3 THEN 'Precisam de atenção'
-            -- Antigos, com frequência e valor médios
-            WHEN r_score <= 2 AND fm_score = 3 THEN 'Quase dormindo'
-            -- Antigos, com frequência e valor baixos (r_score <= 2 e fm_score <= 2)
-            ELSE 'Hibernando'
-        END AS segmento
+            -- Bought recently and are at the top of frequency and value
+            WHEN r_score >= 4 AND fm_score >= 4 THEN 'Champions'
+            -- High frequency and value, medium recency
+            WHEN r_score = 3 AND fm_score >= 4 THEN 'Loyal'
+            -- Used to be good customers but have not bought for a long time
+            WHEN r_score <= 2 AND fm_score >= 4 THEN 'At risk'
+            -- Bought recently, with medium frequency and value
+            WHEN r_score >= 4 AND fm_score = 3 THEN 'Potential loyalists'
+            -- Bought recently, with low frequency and value
+            WHEN r_score >= 4 AND fm_score <= 2 THEN 'New customers'
+            -- Medium recency and medium or low frequency and value
+            WHEN r_score = 3 AND fm_score <= 3 THEN 'Need attention'
+            -- Old customers with medium frequency and value
+            WHEN r_score <= 2 AND fm_score = 3 THEN 'About to sleep'
+            -- Old customers with low frequency and value (r_score <= 2 and fm_score <= 2)
+            ELSE 'Hibernating'
+        END AS segment
     FROM scores_fm
 )
 
 SELECT
-    segmento,
-    COUNT(*) AS clientes,
-    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS clientes_pct,
-    ROUND(SUM(monetario), 2) AS receita,
-    ROUND(100.0 * SUM(monetario) / SUM(SUM(monetario)) OVER (), 1) AS receita_pct,
-    ROUND(AVG(recencia_dias), 0) AS recencia_media_dias,
-    ROUND(AVG(frequencia), 2) AS frequencia_media,
-    ROUND(AVG(monetario), 2) AS gasto_medio
-FROM segmentos
-GROUP BY segmento
-ORDER BY receita DESC;
+    segment,
+    COUNT(*) AS customers,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS customers_pct,
+    ROUND(SUM(monetary), 2) AS revenue,
+    ROUND(100.0 * SUM(monetary) / SUM(SUM(monetary)) OVER (), 1) AS revenue_pct,
+    ROUND(AVG(recency_days), 0) AS avg_recency_days,
+    ROUND(AVG(frequency), 2) AS avg_frequency,
+    ROUND(AVG(monetary), 2) AS avg_spend
+FROM segments
+GROUP BY segment
+ORDER BY revenue DESC;

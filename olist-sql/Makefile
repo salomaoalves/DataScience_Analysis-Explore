@@ -2,34 +2,34 @@ PYTHON ?= python
 
 .PHONY: setup data enrich build lint notebook clean all
 
-## Instala as dependências Python
+## Install the Python dependencies
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
 
-## Baixa os datasets da Olist do Kaggle (kagglehub) para data/raw/
+## Download the Olist datasets from Kaggle (kagglehub) into data/raw/
 data:
 	$(PYTHON) scripts/download.py
 
-## Busca dados públicos (IBGE, BrasilAPI, BCB) e grava no DuckDB
+## Fetch public data (IBGE, BrasilAPI, BCB) and store it in DuckDB
 enrich:
 	$(PYTHON) scripts/enrich.py
 
-## Carrega os CSVs, roda as checagens de qualidade e as 15 perguntas
+## Load the CSVs, run the quality checks and the 15 questions
 build:
 	$(PYTHON) scripts/run_all.py
 
-## Valida o estilo das queries SQL
+## Check the SQL style
 lint:
 	sqlfluff lint sql/
 
-## Abre o Jupyter Lab na pasta de notebooks
+## Open Jupyter Lab in the notebooks folder
 notebook:
 	jupyter lab notebooks/
 
-## Apaga o banco e os resultados gerados
+## Delete the database and the generated results
 clean:
 	rm -f data/olist.duckdb data/olist.duckdb.wal
 	rm -f results/*.md
 
-## Baixa os dados e gera todos os resultados
+## Download the data and build every result
 all: data build

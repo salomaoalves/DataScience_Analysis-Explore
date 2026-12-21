@@ -1,6 +1,6 @@
--- Carrega cada CSV da Olist em uma tabela do DuckDB.
--- Os prefixos de CEP são lidos como VARCHAR para preservar o zero à esquerda.
--- Os caminhos são relativos à raiz do projeto (o run_all.py faz o chdir).
+-- Loads each Olist CSV into a DuckDB table.
+-- Zip code prefixes are read as VARCHAR to keep the leading zero.
+-- Paths are relative to the project root (run_all.py changes into it).
 
 CREATE OR REPLACE TABLE customers AS
 SELECT *
@@ -21,7 +21,7 @@ CREATE OR REPLACE TABLE order_payments AS
 SELECT *
 FROM READ_CSV_AUTO('data/raw/olist_order_payments_dataset.csv');
 
--- review_comment_message tem quebras de linha dentro de aspas: aspas e escape explícitos
+-- review_comment_message has line breaks inside quotes: explicit quote and escape
 CREATE OR REPLACE TABLE order_reviews AS
 SELECT *
 FROM READ_CSV_AUTO(
@@ -30,7 +30,7 @@ FROM READ_CSV_AUTO(
     escape = '"'
 );
 
--- Os nomes product_name_lenght e product_description_lenght vêm assim no CSV original
+-- product_name_lenght and product_description_lenght are misspelled in the original CSV
 CREATE OR REPLACE TABLE products AS
 SELECT *
 FROM READ_CSV_AUTO('data/raw/olist_products_dataset.csv');

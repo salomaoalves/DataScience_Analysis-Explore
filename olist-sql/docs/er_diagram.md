@@ -124,6 +124,6 @@ erDiagram
 | `orders` ↔ `order_payments` | 1:N (parcelas, vouchers e cartões no mesmo pedido). |
 | `orders` ↔ `order_reviews` | Deveria ser 1:1, mas há pedidos com mais de uma review. A view `vw_reviews` fica com a mais recente. |
 | `products.product_category_name` ↔ `category_translation` | Há categorias nulas e algumas sem tradução: `COALESCE(inglês, português, 'unknown')`. |
-| Prefixos de CEP ↔ `geolocation` | N:N (vários pontos por CEP). A view `vw_geo_cep` reduz a uma coordenada média por prefixo. |
+| Prefixos de CEP ↔ `geolocation` | N:N (vários pontos por CEP). A view `vw_geo_zip` reduz a uma coordenada média por prefixo. |
 | `marketing_qualified_leads` ↔ `closed_deals` | 1:0..1. Funil de duas etapas: MQL → negócio fechado. |
-| `closed_deals.seller_id` ↔ `sellers` | Nem todo vendedor do funil aparece na base de vendas (ver `sql/quality/02_chaves.sql`). |
+| `closed_deals.seller_id` ↔ `sellers` | Nem todo vendedor do funil aparece na base de vendas (ver `sql/quality/02_keys.sql`). |

@@ -1,8 +1,8 @@
-# Dados brutos (baixados com `make data`)
+# Raw data (downloaded with `make data`)
 data/raw/*
 !data/raw/.gitkeep
 
-# Banco DuckDB
+# DuckDB database
 *.duckdb
 *.duckdb.wal
 
@@ -11,5 +11,5 @@ data/raw/*
 __pycache__/
 .venv/
 
-# Credenciais
+# Credentials
 kaggle.json
