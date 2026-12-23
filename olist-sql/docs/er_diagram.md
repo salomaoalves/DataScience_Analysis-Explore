@@ -1,30 +1,30 @@
-# Diagrama ER: Olist E-commerce + Marketing Funnel
+# ER diagram: Olist E-commerce + Marketing Funnel
 
-Colunas e tipos confirmados com `DESCRIBE SELECT * FROM read_csv_auto(...)` sobre os CSVs
-originais: são idênticos ao esquema publicado no Kaggle.
+Columns and types confirmed with `DESCRIBE SELECT * FROM read_csv_auto(...)` on the original
+CSVs: they are identical to the schema published on Kaggle.
 
-Onze tabelas, com os nomes de tabela usados em `sql/setup/01_load.sql`. As colunas
-`product_name_lenght` e `product_description_lenght` mantêm o erro de digitação do
-CSV original.
+Eleven tables, with the table names used in `sql/setup/01_load.sql`. The columns
+`product_name_lenght` and `product_description_lenght` keep the typo from the
+original CSV.
 
 ```mermaid
 erDiagram
-    customers ||--o{ orders : "faz (customer_id muda a cada pedido)"
-    orders ||--|{ order_items : contem
-    orders ||--o{ order_payments : "é pago com"
-    orders ||--o{ order_reviews : "recebe"
-    products ||--o{ order_items : "vendido como"
-    sellers ||--o{ order_items : "vende"
-    category_translation |o--o{ products : "traduz categoria"
-    geolocation }o--o{ customers : "CEP (prefixo)"
-    geolocation }o--o{ sellers : "CEP (prefixo)"
-    marketing_qualified_leads ||--o| closed_deals : "converte em"
-    closed_deals |o--o| sellers : "vira vendedor"
+    customers ||--o{ orders : "places (customer_id changes on every order)"
+    orders ||--|{ order_items : contains
+    orders ||--o{ order_payments : "is paid with"
+    orders ||--o{ order_reviews : "receives"
+    products ||--o{ order_items : "sold as"
+    sellers ||--o{ order_items : "sells"
+    category_translation |o--o{ products : "translates category"
+    geolocation }o--o{ customers : "zip code (prefix)"
+    geolocation }o--o{ sellers : "zip code (prefix)"
+    marketing_qualified_leads ||--o| closed_deals : "converts into"
+    closed_deals |o--o| sellers : "becomes seller"
 
     customers {
         varchar customer_id PK
-        varchar customer_unique_id "cliente real"
-        varchar customer_zip_code_prefix "VARCHAR p/ manter zero"
+        varchar customer_unique_id "actual customer"
+        varchar customer_zip_code_prefix "VARCHAR to keep leading zero"
         varchar customer_city
         varchar customer_state
     }
@@ -45,7 +45,7 @@ erDiagram
         varchar seller_id FK
         timestamp shipping_limit_date
         double price
-        double freight_value "frete já rateado por item"
+        double freight_value "freight already split per item"
     }
     order_payments {
         varchar order_id PK, FK
@@ -56,10 +56,10 @@ erDiagram
     }
     order_reviews {
         varchar review_id
-        varchar order_id FK "pode repetir"
+        varchar order_id FK "may repeat"
         bigint review_score
         varchar review_comment_title
-        varchar review_comment_message "tem quebras de linha"
+        varchar review_comment_message "has line breaks"
         timestamp review_creation_date
         timestamp review_answer_timestamp
     }
@@ -81,7 +81,7 @@ erDiagram
         varchar seller_state
     }
     geolocation {
-        varchar geolocation_zip_code_prefix "várias linhas por CEP"
+        varchar geolocation_zip_code_prefix "several rows per zip code"
         double geolocation_lat
         double geolocation_lng
         varchar geolocation_city
@@ -115,15 +115,15 @@ erDiagram
     }
 ```
 
-## Cardinalidades e armadilhas
+## Cardinalities and pitfalls
 
-| Ligação | Observação |
+| Link | Note |
 |---|---|
-| `customers.customer_id` ↔ `orders.customer_id` | 1:1 na prática: cada pedido gera um `customer_id` novo. Para cliente único, use `customer_unique_id`. |
-| `orders` ↔ `order_items` | 1:N. Agregue por `order_id` antes de juntar com pagamentos para não duplicar valores. |
-| `orders` ↔ `order_payments` | 1:N (parcelas, vouchers e cartões no mesmo pedido). |
-| `orders` ↔ `order_reviews` | Deveria ser 1:1, mas há pedidos com mais de uma review. A view `vw_reviews` fica com a mais recente. |
-| `products.product_category_name` ↔ `category_translation` | Há categorias nulas e algumas sem tradução: `COALESCE(inglês, português, 'unknown')`. |
-| Prefixos de CEP ↔ `geolocation` | N:N (vários pontos por CEP). A view `vw_geo_zip` reduz a uma coordenada média por prefixo. |
-| `marketing_qualified_leads` ↔ `closed_deals` | 1:0..1. Funil de duas etapas: MQL → negócio fechado. |
-| `closed_deals.seller_id` ↔ `sellers` | Nem todo vendedor do funil aparece na base de vendas (ver `sql/quality/02_keys.sql`). |
+| `customers.customer_id` ↔ `orders.customer_id` | 1:1 in practice: each order creates a new `customer_id`. For unique customers, use `customer_unique_id`. |
+| `orders` ↔ `order_items` | 1:N. Aggregate by `order_id` before joining with payments to avoid duplicating values. |
+| `orders` ↔ `order_payments` | 1:N (installments, vouchers and cards in the same order). |
+| `orders` ↔ `order_reviews` | Should be 1:1, but some orders have more than one review. The `vw_reviews` view keeps the most recent. |
+| `products.product_category_name` ↔ `category_translation` | Some categories are null and some have no translation: `COALESCE(english, portuguese, 'unknown')`. |
+| Zip code prefixes ↔ `geolocation` | N:N (several points per zip code). The `vw_geo_zip` view reduces it to one average coordinate per prefix. |
+| `marketing_qualified_leads` ↔ `closed_deals` | 1:0..1. Two-step funnel: MQL → closed deal. |
+| `closed_deals.seller_id` ↔ `sellers` | Not every funnel seller appears in the sales data (see `sql/quality/02_keys.sql`). |

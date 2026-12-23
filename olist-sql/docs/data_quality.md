@@ -1,129 +1,131 @@
-# Qualidade dos dados
+# Data quality
 
-Checagens em `sql/quality/`. Cada query devolve `check_name` e `issue_count`
-(o ideal é 0). Elas rodam com `make build` e o resultado aparece no terminal.
+Checks live in `sql/quality/`. Each query returns `check_name` and `issue_count`
+(ideally 0). They run with `make build` and the results are printed to the terminal.
 
-Resultados obtidos com os CSVs completos (99.441 pedidos), rodando `make build`.
+Results obtained with the full CSVs (99,441 orders), running `make build`.
 
-## 01_counts.sql: linhas e nulos
+## 01_counts.sql: rows and nulls
 
-**O que foi checado**
-- Linhas carregadas em cada uma das 11 tabelas, comparadas com o total publicado no Kaggle
-  (`issue_count` = diferença absoluta). Isso valida o parse de `order_reviews`, cujo
-  `review_comment_message` tem quebras de linha dentro de aspas.
-- Nulos nas colunas principais: `customer_unique_id`, `customer_id`, datas de compra,
-  aprovação e entrega, `price`, `review_score`, `product_category_name`, `origin`
-  e `business_segment`.
+**What was checked**
+- Rows loaded into each of the 11 tables, compared with the totals published on Kaggle
+  (`issue_count` = absolute difference). This validates the parsing of `order_reviews`, whose
+  `review_comment_message` has line breaks inside quotes.
+- Nulls in the main columns: `customer_unique_id`, `customer_id`, purchase, approval and
+  delivery dates, `price`, `review_score`, `product_category_name`, `origin`
+  and `business_segment`.
 
-**Resultado**
+**Result**
 
-| Checagem | Problemas |
+| Check | Issues |
 |---|---:|
-| Linhas nas 11 tabelas vs. totais do Kaggle | 0 (todas batem, inclusive as 99.224 reviews) |
-| Nulos em `customer_unique_id`, `orders.customer_id`, `order_purchase_timestamp`, `price`, `review_score` | 0 |
-| Nulos em `order_approved_at` | 160 |
-| Nulos em `order_delivered_customer_date` | 2.965 |
-| Nulos em `product_category_name` | 610 |
-| Nulos em `marketing_qualified_leads.origin` | 60 |
-| Nulos em `closed_deals.business_segment` | 1 |
+| Rows in the 11 tables vs. Kaggle totals | 0 (all match, including the 99,224 reviews) |
+| Nulls in `customer_unique_id`, `orders.customer_id`, `order_purchase_timestamp`, `price`, `review_score` | 0 |
+| Nulls in `order_approved_at` | 160 |
+| Nulls in `order_delivered_customer_date` | 2,965 |
+| Nulls in `product_category_name` | 610 |
+| Nulls in `marketing_qualified_leads.origin` | 60 |
+| Nulls in `closed_deals.business_segment` | 1 |
 
-As quebras de linha dentro de `review_comment_message` não atrapalharam o parse: o arquivo tem
-104.720 linhas físicas, mas carrega exatamente 99.224 registros. As datas de entrega nulas
-são, quase todas, de pedidos que não chegaram a ser entregues (enviados, cancelados,
-indisponíveis).
+The line breaks inside `review_comment_message` did not break the parsing: the file has
+104,720 physical lines but loads exactly 99,224 records. Almost all null delivery dates
+belong to orders that were never delivered (shipped, canceled, unavailable).
 
-**Tratamento**
-- `order_reviews` é lido com `quote = '"'` e `escape = '"'`.
-- Datas de entrega nulas: as análises de prazo filtram `order_status = 'delivered'` e
-  `data_entrega IS NOT NULL`.
-- Categoria nula: vira `'unknown'` em `vw_items`.
-- `origin` e `business_segment` nulos: viram `'unknown'` em q15.
+**Handling**
+- `order_reviews` is read with `quote = '"'` and `escape = '"'`.
+- Null delivery dates: delivery time analyses filter `order_status = 'delivered'` and
+  `delivered_at IS NOT NULL`.
+- Null category: becomes `'unknown'` in `vw_items`.
+- Null `origin` and `business_segment`: become `'unknown'` in q15.
 
-## 02_keys.sql: integridade das chaves
+## 02_keys.sql: key integrity
 
-**O que foi checado**
-- `order_id` único em `orders`.
-- Itens e pagamentos sem pedido; pedidos sem itens.
-- Pedidos com mais de uma review e `review_id` repetido.
-- Itens com `product_id` ou `seller_id` desconhecidos.
-- Categorias sem tradução.
-- Prefixos de CEP de clientes e vendedores sem geolocalização.
-- `closed_deals` sem MQL correspondente e com `seller_id` fora de `sellers`.
+**What was checked**
+- Unique `order_id` in `orders`.
+- Items and payments without an order; orders without items.
+- Orders with more than one review and repeated `review_id`.
+- Items with unknown `product_id` or `seller_id`.
+- Categories without a translation.
+- Customer and seller zip code prefixes without geolocation.
+- `closed_deals` without a matching MQL and with a `seller_id` missing from `sellers`.
 
-**Resultado**
+**Result**
 
-| Checagem | Problemas |
+| Check | Issues |
 |---|---:|
-| `order_id` duplicado em orders | 0 |
-| Itens sem pedido / pagamentos sem pedido | 0 / 0 |
-| Pedidos sem itens | 775 |
-| Pedidos com reviews duplicadas | 547 |
-| `review_id` repetido (mesma review em pedidos diferentes) | 814 |
-| Itens com `product_id` ou `seller_id` desconhecido | 0 / 0 |
-| Categorias sem tradução | 2 (`pc_gamer`, `portateis_cozinha_e_preparadores_de_alimentos`) |
-| CEPs de clientes sem geolocalização | 157 |
-| CEPs de vendedores sem geolocalização | 7 |
-| `closed_deals` sem MQL correspondente | 0 |
-| `closed_deals` com `seller_id` fora de `sellers` | 462 (de 842) |
+| Duplicated `order_id` in orders | 0 |
+| Items without an order / payments without an order | 0 / 0 |
+| Orders without items | 775 |
+| Orders with duplicated reviews | 547 |
+| Repeated `review_id` (same review on different orders) | 814 |
+| Items with unknown `product_id` or `seller_id` | 0 / 0 |
+| Categories without a translation | 2 (`pc_gamer`, `portateis_cozinha_e_preparadores_de_alimentos`) |
+| Customer zip codes without geolocation | 157 |
+| Seller zip codes without geolocation | 7 |
+| `closed_deals` without a matching MQL | 0 |
+| `closed_deals` with a `seller_id` missing from `sellers` | 462 (of 842) |
 
-As chaves principais estão íntegras. O ponto de atenção são as reviews: 547 pedidos têm mais
-de uma, e 814 `review_id` se repetem entre pedidos. Mais da metade dos vendedores do funil
-(462 de 842) não aparece na base de vendas, provavelmente porque ainda não tinham vendido
-nada no período coberto pelo dataset de pedidos.
+The main keys are consistent. The weak spot is reviews: 547 orders have more than one, and
+814 `review_id` values repeat across orders. More than half of the funnel's sellers
+(462 of 842) do not appear in the sales data, probably because they had not sold anything
+yet in the period covered by the orders dataset.
 
-**Tratamento**
-- Reviews duplicadas: `vw_reviews` fica com a review mais recente de cada pedido
+**Handling**
+- Duplicated reviews: `vw_reviews` keeps the most recent review of each order
   (`QUALIFY ROW_NUMBER() ... = 1`).
-- Pedidos sem itens: ficam com valor nulo em `vw_orders` (LEFT JOIN) e são, em geral,
-  cancelados ou indisponíveis, que as análises de receita já excluem.
-- Categorias sem tradução: `COALESCE(inglês, português, 'unknown')`.
-- CEP sem geolocalização: esses envios ficam fora de q14 (INNER JOIN com `vw_geo_zip`).
-- Vendedores do funil fora de `sellers`: q15 não depende dessa ligação.
+- Orders without items: get a null value in `vw_orders` (LEFT JOIN) and are mostly
+  canceled or unavailable, which revenue analyses already exclude.
+- Categories without a translation: `COALESCE(english, portuguese, 'unknown')`.
+- Zip code without geolocation: those shipments are left out of q14 (INNER JOIN with
+  `vw_geo_zip`).
+- Funnel sellers missing from `sellers`: q15 does not depend on that link.
 
-## 03_dates.sql: ordem dos eventos
+## 03_dates.sql: event order
 
-**O que foi checado**
-- Entrega antes da compra; aprovação antes da compra; envio à transportadora antes da compra.
-- Entrega ao cliente antes do envio à transportadora.
-- Pedidos `delivered` sem data de entrega e pedidos não entregues com data de entrega.
-- Prazo estimado antes da compra.
-- Review respondida antes de ser criada.
-- Negócio fechado (`won_date`) antes do primeiro contato do MQL.
+**What was checked**
+- Delivery before purchase; approval before purchase; handover to the carrier before purchase.
+- Delivery to the customer before handover to the carrier.
+- `delivered` orders without a delivery date and undelivered orders with a delivery date.
+- Estimated delivery date before purchase.
+- Review answered before it was created.
+- Deal won (`won_date`) before the MQL's first contact.
 
-**Resultado**
+**Result**
 
-| Checagem | Problemas |
+| Check | Issues |
 |---|---:|
-| Entrega ao cliente antes da compra | 0 |
-| Aprovação antes da compra | 0 |
-| Envio à transportadora antes da compra | 166 |
-| Entrega ao cliente antes do envio à transportadora | 23 |
-| Pedidos `delivered` sem data de entrega | 8 |
-| Pedidos não entregues com data de entrega | 6 |
-| Prazo estimado antes da compra | 0 |
-| Review respondida antes de ser criada | 0 |
-| Negócio fechado antes do primeiro contato do MQL | 1 |
+| Delivery to the customer before purchase | 0 |
+| Approval before purchase | 0 |
+| Handover to the carrier before purchase | 166 |
+| Delivery to the customer before handover to the carrier | 23 |
+| `delivered` orders without a delivery date | 8 |
+| Undelivered orders with a delivery date | 6 |
+| Estimated delivery date before purchase | 0 |
+| Review answered before it was created | 0 |
+| Deal won before the MQL's first contact | 1 |
 
-Nenhum pedido aparece entregue antes de ser comprado, então o tempo de entrega (compra →
-cliente) é confiável. As inconsistências estão na data de envio à transportadora (166 + 23
-casos), que nenhuma pergunta usa.
+No order shows up as delivered before it was purchased, so delivery time (purchase →
+customer) is reliable. The inconsistencies are in the carrier handover date (166 + 23
+cases), which no question uses.
 
-**Tratamento**
-- As análises de prazo usam só `delivered` com data de entrega e `dias_entrega >= 0`.
-- Inconsistências de horário entre transportadora e cliente não afetam as perguntas,
-  que medem compra → entrega ao cliente.
-- Os 8 pedidos `delivered` sem data de entrega ficam fora das análises de prazo, mas
-  entram nas de receita.
-- O negócio fechado antes do primeiro contato fica fora das médias de tempo até fechar (q15),
-  mas conta como conversão.
+**Handling**
+- Delivery time analyses only use `delivered` orders with a delivery date and
+  `delivery_days >= 0`.
+- Timing inconsistencies between carrier and customer do not affect the questions,
+  which measure purchase → delivery to the customer.
+- The 8 `delivered` orders without a delivery date are left out of delivery time analyses
+  but count in revenue analyses.
+- The deal won before the first contact is left out of the average time to close (q15),
+  but counts as a conversion.
 
-## Outras decisões
+## Other decisions
 
-- **Prefixos de CEP como VARCHAR:** lidos com `types` no `read_csv_auto` para não perder o
-  zero à esquerda (ex.: `01310`).
-- **Geolocalização fora do Brasil:** `vw_geo_zip` descarta 42 pontos fora do retângulo
-  lat -34 a 6 e lng -74 a -34 antes de tirar a média por CEP. Restam 19.010 prefixos.
-- **Meses incompletos:** `vw_analysis_period` mantém só os meses com pelo menos 10% da
-  mediana mensal de pedidos entregues. Nos dados reais, o período fica de **jan/2017 a
-  ago/2018**. Saem set/2016 (4 pedidos), out/2016 (324), dez/2016 (1; nov/2016 não tem
-  nenhum), set/2018 (16) e out/2018 (4); nenhum pedido desses dois últimos meses foi entregue.
+- **Zip code prefixes as VARCHAR:** read with `types` in `read_csv_auto` to keep the
+  leading zero (e.g. `01310`).
+- **Geolocation outside Brazil:** `vw_geo_zip` drops 42 points outside the box
+  lat -34 to 6 and lng -74 to -34 before averaging by zip code. 19,010 prefixes remain.
+- **Incomplete months:** `vw_analysis_period` keeps only the months with at least 10% of the
+  monthly median of delivered orders. With the real data, the period is **Jan 2017 to
+  Aug 2018**. Sep 2016 (4 orders), Oct 2016 (324), Dec 2016 (1; Nov 2016 has none),
+  Sep 2018 (16) and Oct 2018 (4) are dropped; no order from those last two months was
+  delivered.
