@@ -29,16 +29,40 @@ YEARS = [2016, 2017, 2018]
 
 # IBGE state code -> state abbreviation (the aggregates API only returns code and name)
 STATE_BY_CODE = {
-    "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",
-    "21": "MA", "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL",
-    "28": "SE", "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR",
-    "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF",
+    "11": "RO",
+    "12": "AC",
+    "13": "AM",
+    "14": "RR",
+    "15": "PA",
+    "16": "AP",
+    "17": "TO",
+    "21": "MA",
+    "22": "PI",
+    "23": "CE",
+    "24": "RN",
+    "25": "PB",
+    "26": "PE",
+    "27": "AL",
+    "28": "SE",
+    "29": "BA",
+    "31": "MG",
+    "32": "ES",
+    "33": "RJ",
+    "35": "SP",
+    "41": "PR",
+    "42": "SC",
+    "43": "RS",
+    "50": "MS",
+    "51": "MT",
+    "52": "GO",
+    "53": "DF",
 }
 
 
 def get_json(url: str, params: dict | None = None):
-    response = requests.get(url, params=params, timeout=TIMEOUT,
-                            headers={"Accept": "application/json"})
+    response = requests.get(
+        url, params=params, timeout=TIMEOUT, headers={"Accept": "application/json"}
+    )
     response.raise_for_status()
     return response.json()
 
@@ -50,20 +74,21 @@ def fetch_state_population() -> pd.DataFrame:
     "localidade": {"id": "35", "nome": "São Paulo", ...} and "serie": {"2018": "45538936"}.
     """
     period = "2018"
-    url = (f"https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/{period}"
-           "/variaveis/9324")
+    url = f"https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/{period}/variaveis/9324"
     data = get_json(url, params={"localidades": "N3[all]"})
     rows = []
     for result in data[0]["resultados"]:
         for series in result["series"]:
             code = str(series["localidade"]["id"])
-            rows.append({
-                "ibge_code": code,
-                "state": STATE_BY_CODE.get(code),
-                "state_name": series["localidade"]["nome"],
-                "year": int(period),
-                "population": int(series["serie"][period]),
-            })
+            rows.append(
+                {
+                    "ibge_code": code,
+                    "state": STATE_BY_CODE.get(code),
+                    "state_name": series["localidade"]["nome"],
+                    "year": int(period),
+                    "population": int(series["serie"][period]),
+                }
+            )
     return pd.DataFrame(rows).sort_values("state").reset_index(drop=True)
 
 
@@ -77,8 +102,7 @@ def fetch_holidays() -> pd.DataFrame:
         data = get_json(f"https://brasilapi.com.br/api/feriados/v1/{year}")
         frames.append(pd.DataFrame(data))
     df = pd.concat(frames, ignore_index=True)
-    df = df.rename(columns={"date": "holiday_date", "name": "holiday_name",
-                            "type": "holiday_type"})
+    df = df.rename(columns={"date": "holiday_date", "name": "holiday_name", "type": "holiday_type"})
     df["holiday_date"] = pd.to_datetime(df["holiday_date"]).dt.date
     return df[["holiday_date", "holiday_name", "holiday_type"]]
 

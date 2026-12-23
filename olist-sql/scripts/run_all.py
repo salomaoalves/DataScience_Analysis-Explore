@@ -52,8 +52,7 @@ class Summary:
     def report(self) -> None:
         total = len(self.ok) + len(self.failed)
         print("\n" + "=" * 70)
-        print(f"Summary: {total} files | {len(self.ok)} succeeded | "
-              f"{len(self.failed)} failed")
+        print(f"Summary: {total} files | {len(self.ok)} succeeded | {len(self.failed)} failed")
         for path, error in self.failed:
             print(f"  FAILED {path}: {error.splitlines()[0]}")
         print("=" * 70)
@@ -102,9 +101,7 @@ def to_markdown(df: pd.DataFrame) -> str:
             df[col] = series.map(lambda v: "" if pd.isna(v) else f"{int(v)}")
         elif pd.api.types.is_float_dtype(series):
             numeric_cols.append(col)
-            df[col] = series.map(
-                lambda v: "" if pd.isna(v) else f"{v:.2f}".rstrip("0").rstrip(".")
-            )
+            df[col] = series.map(lambda v: "" if pd.isna(v) else f"{v:.2f}".rstrip("0").rstrip("."))
     df = df.astype(object).where(df.notna(), "").astype(str)
     colalign = ["right" if col in numeric_cols else "left" for col in df.columns]
     return df.to_markdown(index=False, disable_numparse=True, colalign=colalign)
@@ -171,13 +168,15 @@ def run_questions(con, summary: Summary, only: str | None) -> None:
         )
         out.write_text(header + to_markdown(df.head(20)) + "\n", encoding="utf-8")
         summary.ok.append(rel(path))
-        print(f"  [ok] {rel(path)} -> {rel(out)} "
-              f"({len(df)} rows, {time.perf_counter() - start:.1f}s)")
+        print(
+            f"  [ok] {rel(path)} -> {rel(out)} ({len(df)} rows, {time.perf_counter() - start:.1f}s)"
+        )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--only", help="run only the given question (e.g. q07)")
     args = parser.parse_args()
 

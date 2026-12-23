@@ -1,0 +1,9 @@
+# Style and syntax checks for the Python scripts and the notebook (run by the CI).
+line-length = 100
+
+[lint]
+# E/W: pycodestyle, F: pyflakes (syntax errors, unused imports and names), I: import order
+select = ["E", "W", "F", "I"]
+
+[format]
+quote-style = "double"

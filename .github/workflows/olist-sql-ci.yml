@@ -12,7 +12,7 @@ on:
       - ".github/workflows/olist-sql-ci.yml"
 
 jobs:
-  sql-lint:
+  lint:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,3 +31,9 @@ jobs:
 
       - name: Lint SQL
         run: sqlfluff lint sql/
+
+      - name: Lint Python (scripts and notebook)
+        run: ruff check --output-format=github .
+
+      - name: Check Python formatting
+        run: ruff format --check --diff .

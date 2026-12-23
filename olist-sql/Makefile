@@ -21,6 +21,8 @@ build:
 ## Check the SQL style
 lint:
 	sqlfluff lint sql/
+	ruff check .
+	ruff format --check .
 
 ## Open Jupyter Lab in the notebooks folder
 notebook:

@@ -9,4 +9,5 @@ matplotlib>=3.8
 seaborn>=0.13
 requests>=2.31
 sqlfluff>=3.0
+ruff==0.16.9
 kagglehub>=0.3

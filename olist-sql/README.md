@@ -48,7 +48,7 @@ Other useful targets:
 |---|---|
 | `python scripts/run_all.py --only q07` | Runs a single question |
 | `make enrich` | Loads population by state (IBGE), public holidays (BrasilAPI) and inflation (IPCA, BCB) into the database, in the `state_population`, `holidays` and `monthly_ipca` tables |
-| `make lint` | Checks SQL style with sqlfluff |
+| `make lint` | Checks SQL style with sqlfluff and Python style with ruff |
 | `make notebook` | Opens Jupyter Lab with the charts notebook |
 | `make clean` | Deletes the database and the results |
 
@@ -76,6 +76,7 @@ olist-sql/
 ├── scripts/            # download.py (kagglehub), run_all.py (pipeline), enrich.py (APIs)
 ├── docs/               # ER diagram and data quality report
 ├── .sqlfluff           # SQL style rules (DuckDB, uppercase, 4 spaces, 100 columns)
+├── ruff.toml           # Python style rules (pycodestyle, pyflakes, import order)
 ├── Makefile            # shortcuts: setup, data, build, lint, notebook, clean, all
 └── requirements.txt    # Python dependencies
 ```
@@ -125,7 +126,7 @@ Checks on row counts, keys and dates, with the result and handling of each one:
   and, being columnar, aggregates millions of rows in seconds on a regular laptop.
 - **Python** (pandas, requests): pipeline orchestration and enrichment with public APIs.
 - **JupySQL**: runs the `.sql` files inside the notebook, without duplicating queries.
-- **sqlfluff**: enforces SQL style (DuckDB dialect).
-- **GitHub Actions**: runs the SQL lint on every push and pull request that changes
+- **sqlfluff** and **ruff**: enforce SQL style (DuckDB dialect) and Python style.
+- **GitHub Actions**: runs the SQL and Python lint on every push and pull request that changes
   `olist-sql/` (workflow in [`.github/workflows/olist-sql-ci.yml`](../.github/workflows/olist-sql-ci.yml),
   at the repository root).
