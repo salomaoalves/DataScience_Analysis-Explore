@@ -1,0 +1,51 @@
+name: Lint (R and Python)
+
+# Style and syntax checks for the R scripts and Python notebooks of the repo.
+# Nothing is executed: the code is only parsed and linted.
+# olist-sql is skipped here because it has its own workflow (olist-sql-ci.yml).
+on:
+  push:
+    paths:
+      - "**"
+      - "!olist-sql/**"
+  pull_request:
+    paths:
+      - "**"
+      - "!olist-sql/**"
+
+jobs:
+  r-lint:
+    # Pinned runner: lintr comes from the Ubuntu 24.04 archive (lintr 3.1.1), so the
+    # set of default linters does not change between runs
+    runs-on: ubuntu-24.04
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install R and lintr
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends r-base-core r-cran-lintr
+
+      - name: Lint R files
+        run: Rscript .github/scripts/lint-r.R
+
+  python-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff==0.16.9
+
+      - name: Lint notebooks (pycodestyle, pyflakes, import order)
+        run: ruff check --output-format=github .
+
+      - name: Check formatting
+        run: ruff format --check --diff .
