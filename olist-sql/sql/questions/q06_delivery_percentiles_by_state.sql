@@ -31,4 +31,4 @@ SELECT
     ROUND(100.0 * AVG(CASE WHEN delay_days > 0 THEN 1 ELSE 0 END), 1) AS late_pct
 FROM deliveries
 GROUP BY GROUPING SETS ((state), ())
-ORDER BY GROUPING(state), p50_days DESC;
+ORDER BY GROUPING(state), p50_days DESC, state ASC;

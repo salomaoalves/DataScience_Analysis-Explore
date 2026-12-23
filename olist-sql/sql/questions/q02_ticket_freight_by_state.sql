@@ -30,4 +30,4 @@ SELECT
     ROUND(100.0 * SUM(freight_value) / SUM(items_value), 1) AS freight_to_gmv_pct
 FROM delivered_orders
 GROUP BY state
-ORDER BY avg_ticket DESC;
+ORDER BY avg_ticket DESC, state ASC;

@@ -39,5 +39,5 @@ SELECT
     -- Share of total revenue (computed before the LIMIT)
     ROUND(100.0 * revenue / SUM(revenue) OVER (), 2) AS revenue_share_pct
 FROM revenue_by_category
-ORDER BY revenue DESC
+ORDER BY revenue DESC, category ASC
 LIMIT 10;
