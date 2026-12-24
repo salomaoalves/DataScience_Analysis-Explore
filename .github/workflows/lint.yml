@@ -1,4 +1,4 @@
-name: Lint (R and Python)
+name: Lint
 
 # Style and syntax checks for the R scripts and Python notebooks. Nothing is executed.
 # Only the projects that changed are linted, and only for the languages they use.
