@@ -1,0 +1,79 @@
+name: Lint
+
+# Style and syntax checks for the R scripts and Python notebooks. Nothing is executed.
+# Only the projects that changed are linted, and only for the languages they use.
+# The list of projects and their languages lives in .github/scripts/changed-projects.sh:
+# adding a project to the CI only takes an edit there.
+on:
+  push:
+  pull_request:
+
+jobs:
+  changes:
+    name: Find changed projects
+    runs-on: ubuntu-latest
+    outputs:
+      r_projects: ${{ steps.detect.outputs.r_projects }}
+      python_projects: ${{ steps.detect.outputs.python_projects }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Detect projects to lint
+        id: detect
+        env:
+          # PR: compare with the base branch; push: compare with the previous commit
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/changed-projects.sh "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
+
+  r-lint:
+    name: R lint
+    needs: changes
+    if: needs.changes.outputs.r_projects != '[]'
+    # Pinned runner: lintr comes from the Ubuntu 24.04 archive (lintr 3.1.1), so the
+    # set of default linters does not change between runs
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changes.outputs.r_projects) }}
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install R and lintr
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends r-base-core r-cran-lintr
+
+      - name: Lint R files
+        run: Rscript .github/scripts/lint-r.R "${{ matrix.project }}"
+
+  python-lint:
+    name: Python lint
+    needs: changes
+    if: needs.changes.outputs.python_projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changes.outputs.python_projects) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff==0.16.9
+
+      - name: Lint notebooks (pycodestyle, pyflakes, import order, naming)
+        run: ruff check --output-format=github "${{ matrix.project }}"
+
+      - name: Check formatting
+        run: ruff format --check --diff "${{ matrix.project }}"
