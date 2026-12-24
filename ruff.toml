@@ -1,7 +1,5 @@
-# Style and syntax checks for the Python notebooks of the repo (see .github/workflows/lint.yml).
-# olist-sql has its own config and workflow.
+# Style and syntax rules for the Python code of the repo (used by .github/workflows/lint.yml).
 line-length = 120
-extend-exclude = ["olist-sql"]
 
 [lint]
 # E/W: pycodestyle, F: pyflakes (syntax errors, unused imports and names), I: import order

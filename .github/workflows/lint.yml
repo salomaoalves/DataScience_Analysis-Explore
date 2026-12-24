@@ -1,36 +1,12 @@
 name: Lint (R and Python)
 
 # Style and syntax checks for the R scripts and Python notebooks. Nothing is executed.
-# Only the projects that changed are linted, and only for the languages they use:
-#   R:      BrasilGovernamentSpend, CompanyFinancialHealth, HumanResources
-#   Python: CompanySales, HumanResources, WashHandsProject
-# The project list lives in .github/scripts/changed-projects.sh.
-# olist-sql has its own workflow (olist-sql-ci.yml).
+# Only the projects that changed are linted, and only for the languages they use.
+# The list of projects and their languages lives in .github/scripts/changed-projects.sh:
+# adding a project to the CI only takes an edit there.
 on:
   push:
-    paths:
-      - "BrasilGovernamentSpend/**"
-      - "CompanyFinancialHealth/**"
-      - "CompanySales/**"
-      - "HumanResources/**"
-      - "WashHandsProject/**"
-      - ".lintr"
-      - "ruff.toml"
-      - ".github/scripts/lint-r.R"
-      - ".github/scripts/changed-projects.sh"
-      - ".github/workflows/lint.yml"
   pull_request:
-    paths:
-      - "BrasilGovernamentSpend/**"
-      - "CompanyFinancialHealth/**"
-      - "CompanySales/**"
-      - "HumanResources/**"
-      - "WashHandsProject/**"
-      - ".lintr"
-      - "ruff.toml"
-      - ".github/scripts/lint-r.R"
-      - ".github/scripts/changed-projects.sh"
-      - ".github/workflows/lint.yml"
 
 jobs:
   changes:

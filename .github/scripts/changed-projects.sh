@@ -4,10 +4,13 @@
 #   python_projects=[]
 #
 # Usage: changed-projects.sh <base-sha> <head-sha>
+# Only files changed since the point where head branched off base are considered.
 # If the base commit is unknown (new branch, force push), every project is linted.
+#
+# To add a project to the CI, add its folder name to the list of each language it uses.
 set -euo pipefail
 
-# Projects and the languages they use (olist-sql has its own workflow)
+# Projects and the languages they use
 R_PROJECTS="BrasilGovernamentSpend CompanyFinancialHealth HumanResources"
 PYTHON_PROJECTS="CompanySales HumanResources WashHandsProject"
 
@@ -18,18 +21,21 @@ PYTHON_CONFIG='^(ruff\.toml|\.github/scripts/changed-projects\.sh|\.github/workf
 base="${1:-}"
 head="${2:-HEAD}"
 
+lint_all=false
+changed=""
 if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
     echo "Base commit unknown: linting every project" >&2
-    changed=".lintr
-ruff.toml"
+    lint_all=true
 else
-    changed="$(git diff --name-only "$base" "$head")"
+    # Three dots: diff against the merge base, so changes made on base after the
+    # branch was created are not counted
+    changed="$(git diff --name-only "${base}...${head}")"
 fi
 
-# select <projects> <config regex>: prints the projects that changed, as a JSON array
+# select_projects <projects> <config regex>: prints the projects to lint, as a JSON array
 select_projects() {
     local projects="$1" config="$2" selected=()
-    if grep -qE "$config" <<<"$changed"; then
+    if [[ "$lint_all" == true ]] || grep -qE "$config" <<<"$changed"; then
         read -ra selected <<<"$projects"
     else
         for project in $projects; do
