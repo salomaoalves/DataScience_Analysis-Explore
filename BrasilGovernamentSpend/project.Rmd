@@ -11,9 +11,9 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-The purpose of this project is to analyze government spending during the months from January to October 2016. The purpose of this article is to have a general look at what senators spent, who spent a lot and the like. # nolint: line_length_linter.
+The purpose of this project is to analyze government spending during the months from January to October 2016. The purpose of this article is to have a general look at what senators spent, who spent a lot and the like.
 
-The analysis was made using the language R. First, we will perform the cleaning and transformation of the data and later the exploratory analysis. In the first part, the codes used will be visible, in the second, only the graphs and a brief explanation before each one about the insights that were taken from that graph. # nolint: line_length_linter.
+The analysis was made using the language R. First, we will perform the cleaning and transformation of the data and later the exploratory analysis. In the first part, the codes used will be visible, in the second, only the graphs and a brief explanation before each one about the insights that were taken from that graph.
 
 To install, enter the following command: install.packages('package'). We will use the packages below:
   |  library(readr)
@@ -40,14 +40,20 @@ library(grid)
 
 ## Load and Visualization the Data
 
-Be careful, the data set is in Portuguese, the most relevant information has been translated into English. Another point, when reading the data, the R does not decode very well, so some special characters do not appear, but don't worry, for the most essential information everything will be fine. # nolint: line_length_linter.
+Be careful, the data set is in Portuguese, the most relevant information has been translated into English. Another point, when reading the data, the R does not decode very well, so some special characters do not appear, but don't worry, for the most essential information everything will be fine.
 ```{r}
-df <- read.csv("datasets/2016.csv", sep = ",", encoding = "ISO-8859-1", header = TRUE, stringsAsFactors = FALSE)
+df <- read.csv(
+  "datasets/2016.csv",
+  sep = ",",
+  encoding = "ISO-8859-1",
+  header = TRUE,
+  stringsAsFactors = FALSE
+)
 str(df)
 ```
 
 ## Data Munging
-Here, I will perform data cleaning. We will put the columns in English, take null values and the like. In the end, I'll call the str() function to see how the data looks. # nolint: line_length_linter.
+Here, I will perform data cleaning. We will put the columns in English, take null values and the like. In the end, I'll call the str() function to see how the data looks.
 
 1 - Change the column name to english:
 ```{r}
@@ -68,7 +74,15 @@ df <- na.omit(df)
 ```{r}
 df$Date <- as.Date(as.character(df$Date), format = "%d/%m/%Y")
 df$dayWeek <- as.character(weekdays(df$Date))
-days_pt <- c("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+days_pt <- c(
+  "segunda",
+  "terça",
+  "quarta",
+  "quinta",
+  "sexta",
+  "sábado",
+  "domingo"
+)
 days_en <- c("Mon", "Tues", "Wed", "Thur", "Fri", "Sat", "Sun")
 df$dayWeek <- as.factor(mapvalues(df$dayWeek, from = days_pt, to = days_en))
 ```
@@ -96,25 +110,50 @@ for (i in seq_along(cols)) {
 
 7 - Change the values in Expense Type to english:
 ```{r}
-namePt <- c(
-  "Aluguel de im\xf3veis para escrit\xf3rio pol\xedtico, compreendendo despesas concernentes a eles.",
-  "Aquisi\xe7\xe3o de material de consumo para uso no escrit\xf3rio pol\xedtico, inclusive aquisi\xe7\xe3o ou loca\xe7\xe3o de software, despesas postais, aquisi\xe7\xe3o de publica\xe7\xf5es, loca\xe7\xe3o de m\xf3veis e de equipamentos. ", # nolint: line_length_linter.
-  "Contrata\xe7\xe3o de consultorias, assessorias, pesquisas, trabalhos t\xe9cnicos e outros servi\xe7os de apoio ao exerc\xedcio do mandato parlamentar", # nolint: line_length_linter.
+name_pt <- c(
+  paste0(
+    "Aluguel de im\xf3veis para escrit\xf3rio pol\xedtico, compreendendo ",
+    "despesas concernentes a eles."
+  ),
+  paste0(
+    "Aquisi\xe7\xe3o de material de consumo para uso no escrit\xf3rio ",
+    "pol\xedtico, inclusive aquisi\xe7\xe3o ou loca\xe7\xe3o de software, ",
+    "despesas postais, aquisi\xe7\xe3o de publica\xe7\xf5es, loca\xe7\xe3o ",
+    "de m\xf3veis e de equipamentos. "
+  ),
+  paste0(
+    "Contrata\xe7\xe3o de consultorias, assessorias, pesquisas, trabalhos ",
+    "t\xe9cnicos e outros servi\xe7os de apoio ao exerc\xedcio do mandato ",
+    "parlamentar"
+  ),
   "Divulga\xe7\xe3o da atividade parlamentar",
-  "Locomo\xe7\xe3o, hospedagem, alimenta\xe7\xe3o, combust\xedveis e lubrificantes",
+  paste0(
+    "Locomo\xe7\xe3o, hospedagem, alimenta\xe7\xe3o, combust\xedveis e ",
+    "lubrificantes"
+  ),
   "Passagens a\xe9reas, aqu\xe1ticas e terrestres nacionais",
   "Servi\xe7os de Seguran\xe7a Privada"
 )
-nameEn <- c(
-  "Rental of real estate for political office, including expenses related to them.",
-  "Purchase of consumables for use in the political office, including purchase or rental of software, postal charges, purchase of publications, rental of furniture and equipment.", # nolint: line_length_linter.
-  "Hiring consultancies, advisory services, research, technical works and other services to support the exercise of parliamentary mandate.", # nolint: line_length_linter.
+name_en <- c(
+  paste0(
+    "Rental of real estate for political office, including expenses related ",
+    "to them."
+  ),
+  paste0(
+    "Purchase of consumables for use in the political office, including ",
+    "purchase or rental of software, postal charges, purchase of ",
+    "publications, rental of furniture and equipment."
+  ),
+  paste0(
+    "Hiring consultancies, advisory services, research, technical works and ",
+    "other services to support the exercise of parliamentary mandate."
+  ),
   "Dissemination of parliamentary activity",
   "Locomotion, lodging, food, fuels and lubricants",
   "National air, water and land tickets",
   "Private Security Services"
 )
-df$ExpenseType <- mapvalues(df$ExpenseType, from = namePt, to = nameEn)
+df$ExpenseType <- mapvalues(df$ExpenseType, from = name_pt, to = name_en)
 ```
 
 8 - Change some names (later, this will be useful):
@@ -155,14 +194,14 @@ str(df)
 ```
 
 ## Data Analysis and Exploration
-Here we will take some information from the data. There will be 7 sets of code, where the visual and written presentation of the data will be made. # nolint: line_length_linter.
+Here we will take some information from the data. There will be 7 sets of code, where the visual and written presentation of the data will be made.
 
   1 - Statistical summary
   
   |    There are two types of variables here, quantitative and qualitative.
-       Regarding quantitative, there is the Refunded feature. The reimbursement of candidates has an average of 894.15 reais, with the extreme values of 0.01 and 444500.00 and a median of 314.71 reais. # nolint: line_length_linter.
+       Regarding quantitative, there is the Refunded feature. The reimbursement of candidates has an average of 894.15 reais, with the extreme values of 0.01 and 444500.00 and a median of 314.71 reais.
        
-  |    Regarding qualitative, there are four features: Month, Senator, Day and dayWeek. They tell us how often each data appears. Briefly, the most frequent day is the day 01; the month would be 06; the senator would be Wellington Fagundes; and the day of the week would be on Monday. # nolint: line_length_linter.
+  |    Regarding qualitative, there are four features: Month, Senator, Day and dayWeek. They tell us how often each data appears. Briefly, the most frequent day is the day 01; the month would be 06; the senator would be Wellington Fagundes; and the day of the week would be on Monday.
 ```{r resume, echo=FALSE}
 cols <- c("Senator", "Refunded", "dayWeek")
 summary(df[, cols])
@@ -170,7 +209,7 @@ summary(df[, cols])
 
   2 - Frenquecy of spending per...
   
-  |    Here, we will see the graphical form of the previously observed qualitative variables - Senator, Day, Month and dayWeek. # nolint: line_length_linter.
+  |    Here, we will see the graphical form of the previously observed qualitative variables - Senator, Day, Month and dayWeek.
 ```{r, echo=FALSE}
 dt <- df %>%
   count(Senator) %>%
@@ -189,7 +228,15 @@ g2 <- ggplot(df, aes(Month)) +
   ylab("Number #") +
   theme_light()
 dt <- df
-levels <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+levels <- c(
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+)
 dt$dayWeek <- factor(dt$dayWeek, levels = levels, ordered = TRUE)
 g3 <- ggplot(dt, aes(x = dayWeek)) +
   ggtitle("Spend Frequency per Day of the Week") +
@@ -211,7 +258,7 @@ g4
 
   3 - Spend Overrall:
   
-  |    In this set, we will see three graphs. Making a relationship between the refund amount and three other features - dayWeek, Month and Expense Type. # nolint: line_length_linter.
+  |    In this set, we will see three graphs. Making a relationship between the refund amount and three other features - dayWeek, Month and Expense Type.
       
   |    3.1 - dayWeekxRefunded:
             
@@ -224,7 +271,15 @@ dt <- df %>%
     "Monday", "Tuesday", "Wednesday",
     "Thursday", "Friday", "Saturday", "Sunday"
   )))
-levels <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+levels <- c(
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+)
 dt$dayWeek <- factor(dt$dayWeek, levels = levels, ordered = TRUE)
 gd <- ggplot(data = dt, aes(x = dayWeek, y = Spend, group = 1)) +
   ggtitle("Spend Evolution during Days of the Week") +
@@ -272,7 +327,7 @@ for (i in c("1", "2", "3", "4", "5", "6", "7")) {
 
 4 - Top 5 Spenders:
 
-   |  Here, we can see the Top 10 Senators who had the most reimbursement. Our champion in spending is Senator Paulo Rocha, later I will make a more detailed analysis about him. Followed by Randolfe Rodrigues and Telmário Mota. # nolint: line_length_linter.
+   |  Here, we can see the Top 10 Senators who had the most reimbursement. Our champion in spending is Senator Paulo Rocha, later I will make a more detailed analysis about him. Followed by Randolfe Rodrigues and Telmário Mota.
 ```{r, echo=FALSE}
 dt <- df %>%
   select(Senator, Refunded) %>%
@@ -291,7 +346,7 @@ ggplot(dt, aes(Senator, Spend)) +
   
 5 - Boxplot/Vilion to Top 5 Spenders:
 
-  |   In this topic, we will see the boxplots and villains of the top 5 senators who spent the most. We only took 5 to better visualize the graphics. We realized that there are a lot of outliers, in a possible future project, analyzing these outliers would be interesting. # nolint: line_length_linter.
+  |   In this topic, we will see the boxplots and villains of the top 5 senators who spent the most. We only took 5 to better visualize the graphics. We realized that there are a lot of outliers, in a possible future project, analyzing these outliers would be interesting.
 ```{r, echo=FALSE}
 dt <- df %>%
   select(Senator, Refunded) %>%
@@ -314,7 +369,7 @@ ggplot(dt, aes(Senator, Refunded)) +
 
 6 - Analysing Top 1 Spender (Paulo Rocha):
 
-   |  Let's take a closer look at our spender, Mr. Paulo Rocha. First, when we look at the type of expense it generates, we see that it is concentrated in three different types (1, 5 and 6). In order not to pollute the graph too much, the legend for the x-axis will be below. # nolint: line_length_linter.
+   |  Let's take a closer look at our spender, Mr. Paulo Rocha. First, when we look at the type of expense it generates, we see that it is concentrated in three different types (1, 5 and 6). In order not to pollute the graph too much, the legend for the x-axis will be below.
 ```{r, echo=FALSE}
 dt <- df %>%
   select(Month:dayWeek) %>%
@@ -337,7 +392,7 @@ for (i in c("1", "2", "3", "4", "5", "6")) {
   print(paste(dt1[i, ]$Legend, dt1[i, ]$ExpenseType, sep = " - "))
 }
 ```
-      When we look at the evolution of spending over the months, we notice that the Senator line is similar to the general line. We see only a bigger drop from month 3 to 5, in addition to not increasing from month 1 to 2. # nolint: line_length_linter.
+      When we look at the evolution of spending over the months, we notice that the Senator line is similar to the general line. We see only a bigger drop from month 3 to 5, in addition to not increasing from month 1 to 2.
 ```{r, echo=FALSE}
 dt1 <- dt %>%
   select(Month, Refunded) %>%
@@ -351,7 +406,7 @@ gm2 <- ggplot(dt1, aes(x = Month, y = Spend, group = 1)) +
   theme_light()
 grid.arrange(gm2, gm, ncol = 2)
 ```
-      Finally, we noticed that the variance of the senator's expenses during the days of the week is much greater than the general one.       # nolint: line_length_linter.
+      Finally, we noticed that the variance of the senator's expenses during the days of the week is much greater than the general one.      
 ```{r, echo=FALSE}
 dt1 <- dt %>%
   select(dayWeek, Refunded) %>%
@@ -361,7 +416,15 @@ dt1 <- dt %>%
     "Monday", "Tuesday", "Wednesday",
     "Thursday", "Friday", "Saturday", "Sunday"
   )))
-levels <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+levels <- c(
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+)
 dt1$dayWeek <- factor(dt1$dayWeek, levels = levels, ordered = TRUE)
 gd2 <- ggplot(dt1, aes(x = dayWeek, y = Spend, group = 1)) +
   ggtitle("Evolution during the days") +

@@ -9,12 +9,18 @@ library(ggplot2)
 library(grid)
 library(gridExtra)
 
-# load data----------------------------------------------------------------------------------------------
-df <- read.csv("datasets/2016.csv", sep = ",", encoding = "ISO-8859-1", header = TRUE, stringsAsFactors = FALSE)
+# load data---------------------------------------------------------------------
+df <- read.csv(
+  "datasets/2016.csv",
+  sep = ",",
+  encoding = "ISO-8859-1",
+  header = TRUE,
+  stringsAsFactors = FALSE
+)
 View(df)
 str(df)
 
-# DATA MUNGING-------------------------------------------------------------------------------------------
+# DATA MUNGING------------------------------------------------------------------
 
 # change the column name to english
 df <- rename(df,
@@ -30,8 +36,24 @@ df <- na.omit(df)
 # creat a column with the day of the week
 df$Date <- as.Date(as.character(df$Date), format = "%d/%m/%Y")
 df$dayWeek <- as.character(weekdays(df$Date))
-days_pt <- c("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
-days_en <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+days_pt <- c(
+  "segunda",
+  "terça",
+  "quarta",
+  "quinta",
+  "sexta",
+  "sábado",
+  "domingo"
+)
+days_en <- c(
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+)
 df$dayWeek <- as.factor(mapvalues(df$dayWeek, from = days_pt, to = days_en))
 
 # creat a column with the day
@@ -50,21 +72,49 @@ for (i in seq_along(cols)) {
 }
 
 # change the values in Details to english
-namePt <- c(
-  "Aluguel de im\xf3veis para escrit\xf3rio pol\xedtico, compreendendo despesas concernentes a eles.",
-  "Aquisi\xe7\xe3o de material de consumo para uso no escrit\xf3rio pol\xedtico, inclusive aquisi\xe7\xe3o ou loca\xe7\xe3o de software, despesas postais, aquisi\xe7\xe3o de publica\xe7\xf5es, loca\xe7\xe3o de m\xf3veis e de equipamentos. ", # nolint: line_length_linter.
-  "Contrata\xe7\xe3o de consultorias, assessorias, pesquisas, trabalhos t\xe9cnicos e outros servi\xe7os de apoio ao exerc\xedcio do mandato parlamentar", # nolint: line_length_linter.
-  "Divulga\xe7\xe3o da atividade parlamentar", "Locomo\xe7\xe3o, hospedagem, alimenta\xe7\xe3o, combust\xedveis e lubrificantes", # nolint: line_length_linter.
-  "Passagens a\xe9reas, aqu\xe1ticas e terrestres nacionais", "Servi\xe7os de Seguran\xe7a Privada"
+name_pt <- c(
+  paste0(
+    "Aluguel de im\xf3veis para escrit\xf3rio pol\xedtico, compreendendo ",
+    "despesas concernentes a eles."
+  ),
+  paste0(
+    "Aquisi\xe7\xe3o de material de consumo para uso no escrit\xf3rio ",
+    "pol\xedtico, inclusive aquisi\xe7\xe3o ou loca\xe7\xe3o de software, ",
+    "despesas postais, aquisi\xe7\xe3o de publica\xe7\xf5es, loca\xe7\xe3o ",
+    "de m\xf3veis e de equipamentos. "
+  ),
+  paste0(
+    "Contrata\xe7\xe3o de consultorias, assessorias, pesquisas, trabalhos ",
+    "t\xe9cnicos e outros servi\xe7os de apoio ao exerc\xedcio do mandato ",
+    "parlamentar"
+  ),
+  "Divulga\xe7\xe3o da atividade parlamentar",
+  paste0(
+    "Locomo\xe7\xe3o, hospedagem, alimenta\xe7\xe3o, combust\xedveis e ",
+    "lubrificantes"
+  ),
+  "Passagens a\xe9reas, aqu\xe1ticas e terrestres nacionais",
+  "Servi\xe7os de Seguran\xe7a Privada"
 )
-nameEn <- c(
-  "Rental of real estate for political office, including expenses related to them.",
-  "Purchase of consumables for use in the political office, including purchase or rental of software, postal charges, purchase of publications, rental of furniture and equipment.", # nolint: line_length_linter.
-  "Hiring consultancies, advisory services, research, technical works and other services to support the exercise of parliamentary mandate.", # nolint: line_length_linter.
-  "Dissemination of parliamentary activity", "Locomotion, lodging, food, fuels and lubricants",
+name_en <- c(
+  paste0(
+    "Rental of real estate for political office, including expenses related ",
+    "to them."
+  ),
+  paste0(
+    "Purchase of consumables for use in the political office, including ",
+    "purchase or rental of software, postal charges, purchase of ",
+    "publications, rental of furniture and equipment."
+  ),
+  paste0(
+    "Hiring consultancies, advisory services, research, technical works and ",
+    "other services to support the exercise of parliamentary mandate."
+  ),
+  "Dissemination of parliamentary activity",
+  "Locomotion, lodging, food, fuels and lubricants",
   "National air, water and land tickets", "Private Security Services"
 )
-df$ExpenseType <- mapvalues(df$ExpenseType, from = namePt, to = nameEn)
+df$ExpenseType <- mapvalues(df$ExpenseType, from = name_pt, to = name_en)
 
 # change some names (later, this will be useful)
 df$Senator <- mapvalues(df$Senator,
@@ -84,7 +134,7 @@ for (j in seq_len(nrow(df))) {
 # transformation Refunded to type numeric
 df$Refunded <- as.numeric(df[, "Refunded"])
 
-# DATA ANALYSIS AND EXPLORATION--------------------------------------------------------------------------
+# DATA ANALYSIS AND EXPLORATION-------------------------------------------------
 
 # resumo estatistico
 cols <- c("Month", "Senator", "Refunded", "Day", "dayWeek")
