@@ -72,19 +72,8 @@ jobs:
       - name: Install ruff
         run: pip install ruff==0.16.9
 
-      - name: Lint notebooks (pycodestyle, pyflakes, import order)
+      - name: Lint notebooks (pycodestyle, pyflakes, import order, naming)
         run: ruff check --output-format=github "${{ matrix.project }}"
 
       - name: Check formatting
         run: ruff format --check --diff "${{ matrix.project }}"
-
-      # Advisory pass: lines over 88 characters and naming rules become warnings on the
-      # pull request, without failing the job (see ruff.toml)
-      - name: Advisory checks (warnings only)
-        env:
-          PROJECT: ${{ matrix.project }}
-        run: |
-          ruff check "$PROJECT" --select E501,N --exit-zero --output-format json \
-            --config "lint.pycodestyle.max-line-length=88" \
-            | jq -r --arg root "$GITHUB_WORKSPACE/" '.[] |
-                "::warning file=\(.filename | ltrimstr($root)),line=\(.location.row),col=\(.location.column),title=\(.code)::\(.message)"'
