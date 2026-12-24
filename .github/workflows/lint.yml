@@ -16,7 +16,7 @@ jobs:
       r_projects: ${{ steps.detect.outputs.r_projects }}
       python_projects: ${{ steps.detect.outputs.python_projects }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -43,7 +43,7 @@ jobs:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install R and lintr
         run: |
@@ -63,9 +63,9 @@ jobs:
       matrix:
         project: ${{ fromJSON(needs.changes.outputs.python_projects) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
