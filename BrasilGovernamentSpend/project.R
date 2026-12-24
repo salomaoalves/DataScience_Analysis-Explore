@@ -184,7 +184,7 @@ dt <- df %>%
   select(Senator, Refunded) %>%
   filter(
     Senator == "PAULO ROCHA" | Senator == "RANDOLFE RODRIGUES" |
-      Senator == "TERLMÁRIO MOTA" | Senator == "ROBERTO ROCHA" |
+      Senator == "TELMÁRIO MOTA" | Senator == "ROBERTO ROCHA" |
       Senator == "JOÃO CAPIBERIBE" | Senator == "FERNANDO BEZERRA COELHO" |
       Senator == "VANESSA GRAZZIOTIN" | Senator == "JOSÉ MEDEIROS" |
       Senator == "GLADSON CAMELI" | Senator == "HUMBERTO COSTA"

@@ -319,8 +319,8 @@ vif(modelo_v1)
 # Vamos dividir os dados em treino e teste. Vamos trabalhar com os dados sem registros de demitidos.
 set.seed(2004)
 index_treino <- sample.split(Y = dados_rh_1$Attrition, SplitRatio = 0.7)
-dados_rh_1_treino <- subset(dados_rh_1, train = TRUE)
-dados_rh_1_teste <- subset(dados_rh_1, train = FALSE)
+dados_rh_1_treino <- subset(dados_rh_1, index_treino == TRUE)
+dados_rh_1_teste <- subset(dados_rh_1, index_treino == FALSE)
 
 # Segunda versão do modelo com dados de treino
 modelo_v2 <- glm(
