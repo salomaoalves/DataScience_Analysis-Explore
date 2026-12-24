@@ -1,9 +1,21 @@
 # Style and syntax rules for the Python code of the repo (used by .github/workflows/lint.yml).
-line-length = 120
+# ruff format wraps code at 88 characters (ruff's default).
+line-length = 88
 
 [lint]
-# E/W: pycodestyle, F: pyflakes (syntax errors, unused imports and names), I: import order
+# E/W: pycodestyle, F: pyflakes (syntax errors, unused imports and names), I: import order.
+# Naming rules (N, pep8-naming) only warn: they run in the advisory pass of the CI.
 select = ["E", "W", "F", "I"]
+
+[lint.pycodestyle]
+# Lines over 120 characters fail. Lines over 88 only warn: the CI runs a second, advisory
+# pass with the stricter limit (see .github/workflows/lint.yml)
+max-line-length = 120
+
+[lint.pep8-naming]
+# Used by the advisory pass. Uppercase X for feature matrices is the scikit-learn
+# convention (X, X_train, Xval...)
+extend-ignore-names = ["X", "X_*", "X[a-z]*"]
 
 [format]
 quote-style = "double"
