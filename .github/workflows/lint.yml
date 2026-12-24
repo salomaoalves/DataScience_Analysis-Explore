@@ -29,7 +29,7 @@ jobs:
         run: bash .github/scripts/changed-projects.sh "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
 
   r-lint:
-    name: R lint (${{ matrix.project }})
+    name: R lint
     needs: changes
     if: needs.changes.outputs.r_projects != '[]'
     # Pinned runner: lintr comes from the Ubuntu 24.04 archive (lintr 3.1.1), so the
@@ -54,7 +54,7 @@ jobs:
         run: Rscript .github/scripts/lint-r.R "${{ matrix.project }}"
 
   python-lint:
-    name: Python lint (${{ matrix.project }})
+    name: Python lint
     needs: changes
     if: needs.changes.outputs.python_projects != '[]'
     runs-on: ubuntu-latest
