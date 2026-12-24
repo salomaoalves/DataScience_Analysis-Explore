@@ -75,8 +75,6 @@ olist-sql/
 ├── notebooks/          # analysis.ipynb: runs the .sql files via JupySQL and plots charts
 ├── scripts/            # download.py (kagglehub), run_all.py (pipeline), enrich.py (APIs)
 ├── docs/               # ER diagram and data quality report
-├── .sqlfluff           # SQL style rules (DuckDB, uppercase, 4 spaces, 100 columns)
-├── ruff.toml           # Python style rules (pycodestyle, pyflakes, import order)
 ├── Makefile            # shortcuts: setup, data, build, lint, notebook, clean, all
 └── requirements.txt    # Python dependencies
 ```
@@ -126,7 +124,9 @@ Checks on row counts, keys and dates, with the result and handling of each one:
   and, being columnar, aggregates millions of rows in seconds on a regular laptop.
 - **Python** (pandas, requests): pipeline orchestration and enrichment with public APIs.
 - **JupySQL**: runs the `.sql` files inside the notebook, without duplicating queries.
-- **sqlfluff** and **ruff**: enforce SQL style (DuckDB dialect) and Python style.
-- **GitHub Actions**: runs the SQL and Python lint on every push and pull request that changes
-  `olist-sql/` (workflow in [`.github/workflows/olist-sql-ci.yml`](../.github/workflows/olist-sql-ci.yml),
-  at the repository root).
+- **sqlfluff** and **ruff**: enforce SQL style (DuckDB dialect) and Python style, with the
+  rules shared by the whole repository ([`.sqlfluff`](../.sqlfluff) and
+  [`ruff.toml`](../ruff.toml), at the root).
+- **GitHub Actions**: the repository's lint workflow checks the SQL and Python of this
+  project on every push and pull request that changes `olist-sql/` (see the
+  [root README](../README.md#continuous-integration-lint)).

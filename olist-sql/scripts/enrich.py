@@ -3,7 +3,8 @@
 Tables created in data/olist.duckdb:
 - state_population : estimated population per state (IBGE, aggregates API v3)
 - holidays         : national holidays from 2016 to 2018 (BrasilAPI)
-- monthly_ipca     : monthly IPCA inflation, series 433 of the Central Bank SGS (2016 to 2018)
+- monthly_ipca     : monthly IPCA inflation, series 433 of the Central Bank SGS
+                     (2016 to 2018)
 
 Each source is independent: if one fails, the others still run.
 
@@ -70,8 +71,9 @@ def get_json(url: str, params: dict | None = None):
 def fetch_state_population() -> pd.DataFrame:
     """Estimated population per state in 2018 (aggregate 6579, variable 9324).
 
-    Response: list of variables -> [0]["resultados"][0]["series"], where each series has
-    "localidade": {"id": "35", "nome": "São Paulo", ...} and "serie": {"2018": "45538936"}.
+    Response: list of variables -> [0]["resultados"][0]["series"], where each series
+    has "localidade": {"id": "35", "nome": "São Paulo", ...} and
+    "serie": {"2018": "45538936"}.
     """
     period = "2018"
     url = f"https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/{period}/variaveis/9324"
@@ -102,7 +104,9 @@ def fetch_holidays() -> pd.DataFrame:
         data = get_json(f"https://brasilapi.com.br/api/feriados/v1/{year}")
         frames.append(pd.DataFrame(data))
     df = pd.concat(frames, ignore_index=True)
-    df = df.rename(columns={"date": "holiday_date", "name": "holiday_name", "type": "holiday_type"})
+    df = df.rename(
+        columns={"date": "holiday_date", "name": "holiday_name", "type": "holiday_type"}
+    )
     df["holiday_date"] = pd.to_datetime(df["holiday_date"]).dt.date
     return df[["holiday_date", "holiday_name", "holiday_type"]]
 
@@ -142,7 +146,10 @@ def main() -> int:
             con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM df_tmp")
             con.unregister("df_tmp")
             print(f"[ok] {table}: {len(df)} rows")
-    print(f"\n{len(SOURCES) - len(failures)} of {len(SOURCES)} sources saved to {DB_PATH.name}")
+    print(
+        f"\n{len(SOURCES) - len(failures)} of {len(SOURCES)} sources saved "
+        f"to {DB_PATH.name}"
+    )
     return 1 if failures else 0
 
 

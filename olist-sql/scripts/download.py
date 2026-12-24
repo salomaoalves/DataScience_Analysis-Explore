@@ -51,7 +51,10 @@ If Kaggle asks for authentication, set up your API token:
 
 
 def download(handle: str, files: list[str], force: bool) -> list[str]:
-    """Downloads a dataset and copies the expected CSVs to data/raw/. Returns missing files."""
+    """Downloads a dataset and copies the expected CSVs to data/raw/.
+
+    Returns the files that were not found in the download.
+    """
     import kagglehub
 
     print(f">> Downloading {handle}")
@@ -73,7 +76,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--force", action="store_true", help="ignore the kagglehub cache")
+    parser.add_argument(
+        "--force", action="store_true", help="ignore the kagglehub cache"
+    )
     args = parser.parse_args()
 
     try:
@@ -99,7 +104,9 @@ def main() -> int:
         return 1
 
     total = sum(len(files) for files in DATASETS.values())
-    print(f"\n{total} CSVs ready in {RAW_DIR.relative_to(ROOT)}/. Next step: make build")
+    print(
+        f"\n{total} CSVs ready in {RAW_DIR.relative_to(ROOT)}/. Next step: make build"
+    )
     return 0
 
 

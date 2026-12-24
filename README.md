@@ -5,22 +5,24 @@ Projects related with Data Analysis and Data Explore
 
 Every push and pull request runs a lint workflow
 ([`.github/workflows/lint.yml`](.github/workflows/lint.yml)) that checks the **style and
-syntax** of the R scripts and Python notebooks. Nothing is executed: the code is only read,
+syntax** of the R, Python and SQL code. Nothing is executed: the code is only read,
 so the checks take seconds and need neither the datasets nor the analysis packages.
 
 Only the projects that changed are checked, and only for the languages they use:
 
-| Project | R lint | Python lint |
-|---|:---:|:---:|
-| BrasilGovernamentSpend | ✓ | |
-| CompanyFinancialHealth | ✓ | |
-| CompanySales | | ✓ |
-| HumanResources | ✓ | ✓ |
-| WashHandsProject | | ✓ |
+| Project | R lint | Python lint | SQL lint |
+|---|:---:|:---:|:---:|
+| BrasilGovernamentSpend | ✓ | | |
+| CompanyFinancialHealth | ✓ | | |
+| CompanySales | | ✓ | |
+| HumanResources | ✓ | ✓ | |
+| WashHandsProject | | ✓ | |
+| olist-sql | | ✓ | ✓ |
 
 ### Flow
 
-Example: a push that changes `HumanResources/main.ipynb`.
+Example: a push that changes `HumanResources/main.ipynb`. A project with SQL also gets an
+`SQL lint (...)` job, in parallel with the others.
 
 ```
 push / pull request
@@ -49,8 +51,8 @@ push / pull request
 2. **Find changed projects:** checks out the repository with its full history and runs
    [`changed-projects.sh`](.github/scripts/changed-projects.sh). The script lists the files
    changed since the branch left its base (the merge base, so later changes on `main` are
-   not counted), matches them against the project table above and outputs two lists: the
-   projects that need R lint and the ones that need Python lint.
+   not counted), matches them against the project table above and outputs one list per
+   language: the projects that need R, Python and SQL lint.
 3. **Lint jobs:** one job per project and language, created from those lists (a GitHub
    Actions *matrix*):
    - if three Python projects changed, three `Python lint (...)` jobs run in parallel;
@@ -66,8 +68,10 @@ Special cases:
 |---|---|
 | `.lintr` | R lint on **every** R project (the rules changed for all of them) |
 | `ruff.toml` | Python lint on **every** Python project |
-| The workflow or the scripts in `.github/scripts/` | Both languages, on every project |
-| A new branch (no base to compare with) | Both languages, on every project |
+| `.sqlfluff` | SQL lint on **every** SQL project |
+| The workflow or `changed-projects.sh` | Every language, on every project |
+| `lint-r.R` | R lint on every R project |
+| A new branch (no base to compare with) | Every language, on every project |
 | Only files outside the projects (e.g. this README) | Job 1 only; the lint jobs are skipped |
 
 The CI never changes your files: it only reads them and reports. That is why it runs
@@ -91,12 +95,19 @@ defaults, among them:
 - `ruff format --check`: the code must match ruff's formatting (the same style as
   `black`).
 
+**SQL** ([`sqlfluff`](https://docs.sqlfluff.com/) 4.6.1, rules in [`.sqlfluff`](.sqlfluff)):
+- the DuckDB dialect, with the files read as plain SQL (no templating);
+- uppercase keywords, functions, literals and types; lowercase identifiers;
+- 4-space indentation and lines up to 100 characters;
+- every other sqlfluff rule, except the SELECT column order (`ST06`) and `SELECT *`
+  (`AM04`), which analytical queries use on purpose.
+
 Any finding fails the job.
 
 ### Running the checks locally
 
 Fixing before the commit keeps the CI green. The same rule files are used locally, since
-`lintr` and `ruff` find `.lintr` and `ruff.toml` on their own.
+`lintr`, `ruff` and `sqlfluff` find `.lintr`, `ruff.toml` and `.sqlfluff` on their own.
 
 R, in the R console or RStudio:
 
@@ -121,8 +132,20 @@ ruff check --fix .  # auto-fix what can be fixed safely
 ruff format .       # auto-format
 ```
 
-`styler` and `ruff format` fix spacing, quotes and indentation. Long strings, comments and
-variable names have to be fixed by hand.
+SQL:
+
+```bash
+pip install sqlfluff==4.6.1
+```
+```bash
+sqlfluff lint olist-sql   # report
+```
+```bash
+sqlfluff fix olist-sql    # auto-fix what can be fixed
+```
+
+`styler`, `ruff format` and `sqlfluff fix` fix spacing, quotes, capitalisation and
+indentation. Long strings, comments and variable names have to be fixed by hand.
 
 ### Adding a project to the CI
 
@@ -131,7 +154,8 @@ Add the folder name to the list of each language it uses, at the top of
 
 ```bash
 R_PROJECTS="BrasilGovernamentSpend CompanyFinancialHealth HumanResources"
-PYTHON_PROJECTS="CompanySales HumanResources WashHandsProject"
+PYTHON_PROJECTS="CompanySales HumanResources WashHandsProject olist-sql"
+SQL_PROJECTS="olist-sql"
 ```
 
 ### Files
@@ -143,3 +167,4 @@ PYTHON_PROJECTS="CompanySales HumanResources WashHandsProject"
 | [`.github/scripts/lint-r.R`](.github/scripts/lint-r.R) | Runs `lintr` on a project's `.R` / `.Rmd` files and fails on any finding |
 | [`.lintr`](.lintr) | R lint rules, read by `lintr` |
 | [`ruff.toml`](ruff.toml) | Python lint and format rules, read by `ruff` |
+| [`.sqlfluff`](.sqlfluff) | SQL lint rules, read by `sqlfluff` |
