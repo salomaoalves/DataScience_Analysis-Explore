@@ -1,7 +1,10 @@
-# Lints every R / R Markdown file of the repo with the rules in .lintr.
-# olist-sql is skipped: it has its own workflow. Exits with status 1 if any lint is found.
-files <- list.files(".", pattern = "\\.(R|Rmd)$", recursive = TRUE)
-files <- files[!startsWith(files, "olist-sql/")]
+# Lints the R / R Markdown files of the given project folders with the rules in .lintr.
+# Usage: Rscript .github/scripts/lint-r.R <project> [<project> ...]
+# Exits with status 1 if any lint is found.
+projects <- commandArgs(trailingOnly = TRUE)
+if (length(projects) == 0) stop("Pass at least one project folder")
+
+files <- unlist(lapply(projects, list.files, pattern = "\\.(R|Rmd)$", recursive = TRUE, full.names = TRUE))
 
 total <- 0
 for (f in files) {
