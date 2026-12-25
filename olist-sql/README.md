@@ -75,6 +75,7 @@ olist-sql/
 ├── notebooks/          # analysis.ipynb: runs the .sql files via JupySQL and plots charts
 ├── scripts/            # download.py (kagglehub), run_all.py (pipeline), enrich.py (APIs)
 ├── docs/               # ER diagram and data quality report
+│   └── templates/      # blank versions of both, to fill in for another dataset
 ├── Makefile            # shortcuts: setup, data, build, lint, notebook, clean, all
 └── requirements.txt    # Python dependencies
 ```
