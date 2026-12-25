@@ -1,6 +1,6 @@
 name: Lint
 
-# Style and syntax checks for the R scripts and Python notebooks. Nothing is executed.
+# Style and syntax checks for the R, Python and SQL code. Nothing is executed.
 # Only the projects that changed are linted, and only for the languages they use.
 # The list of projects and their languages lives in .github/scripts/changed-projects.sh:
 # adding a project to the CI only takes an edit there.
@@ -15,6 +15,7 @@ jobs:
     outputs:
       r_projects: ${{ steps.detect.outputs.r_projects }}
       python_projects: ${{ steps.detect.outputs.python_projects }}
+      sql_projects: ${{ steps.detect.outputs.sql_projects }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -72,8 +73,30 @@ jobs:
       - name: Install ruff
         run: pip install ruff==0.16.9
 
-      - name: Lint notebooks (pycodestyle, pyflakes, import order, naming)
+      - name: Lint Python (pycodestyle, pyflakes, import order, naming)
         run: ruff check --output-format=github "${{ matrix.project }}"
 
       - name: Check formatting
         run: ruff format --check --diff "${{ matrix.project }}"
+
+  sql-lint:
+    name: SQL lint
+    needs: changes
+    if: needs.changes.outputs.sql_projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changes.outputs.sql_projects) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install sqlfluff
+        run: pip install sqlfluff==4.6.1
+
+      - name: Lint SQL files
+        run: sqlfluff lint "${{ matrix.project }}"

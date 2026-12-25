@@ -1,0 +1,13 @@
+duckdb>=1.1
+duckdb-engine>=0.13
+pandas>=2.0
+tabulate>=0.9
+jupysql>=0.10
+jupyterlab>=4.0
+nbconvert>=7.0
+matplotlib>=3.8
+seaborn>=0.13
+requests>=2.31
+sqlfluff==4.6.1
+ruff==0.16.9
+kagglehub>=0.3

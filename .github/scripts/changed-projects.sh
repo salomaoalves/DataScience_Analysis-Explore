@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Prints which projects need R lint and which need Python lint, as GitHub Actions outputs:
+# Prints which projects need R, Python and SQL lint, as GitHub Actions outputs:
 #   r_projects=["BrasilGovernamentSpend"]
 #   python_projects=[]
+#   sql_projects=[]
 #
 # Usage: changed-projects.sh <base-sha> <head-sha>
 # Only files changed since the point where head branched off base are considered.
@@ -12,11 +13,13 @@ set -euo pipefail
 
 # Projects and the languages they use
 R_PROJECTS="BrasilGovernamentSpend CompanyFinancialHealth HumanResources"
-PYTHON_PROJECTS="CompanySales HumanResources WashHandsProject"
+PYTHON_PROJECTS="CompanySales HumanResources WashHandsProject olist-sql"
+SQL_PROJECTS="olist-sql"
 
 # A change to the lint setup of a language re-lints every project of that language
 R_CONFIG='^(\.lintr|\.github/scripts/lint-r\.R|\.github/scripts/changed-projects\.sh|\.github/workflows/lint\.yml)$'
 PYTHON_CONFIG='^(ruff\.toml|\.github/scripts/changed-projects\.sh|\.github/workflows/lint\.yml)$'
+SQL_CONFIG='^(\.sqlfluff|\.github/scripts/changed-projects\.sh|\.github/workflows/lint\.yml)$'
 
 base="${1:-}"
 head="${2:-HEAD}"
@@ -53,3 +56,4 @@ select_projects() {
 
 echo "r_projects=$(select_projects "$R_PROJECTS" "$R_CONFIG")"
 echo "python_projects=$(select_projects "$PYTHON_PROJECTS" "$PYTHON_CONFIG")"
+echo "sql_projects=$(select_projects "$SQL_PROJECTS" "$SQL_CONFIG")"

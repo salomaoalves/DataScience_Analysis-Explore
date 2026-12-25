@@ -1,0 +1,15 @@
+# Raw data (downloaded with `make data`)
+data/raw/*
+!data/raw/.gitkeep
+
+# DuckDB database
+*.duckdb
+*.duckdb.wal
+
+# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+
+# Credentials
+kaggle.json
